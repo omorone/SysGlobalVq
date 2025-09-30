@@ -1,0 +1,126 @@
+@using static WebApplicationPlanta.Models.SystemOeeSecondaryPlantModel
+<style>
+
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height:70vh;
+	}
+
+	.breadcrumb{
+		background-color:transparent;
+	}
+</style>
+
+
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body">
+				<nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a asp-controller="SystemOee" asp-action="Index">OEE</a></li>
+						<li class="breadcrumb-item active" aria-current="page">SECUNDARIA</li>
+						<li class="breadcrumb-item active" aria-current="page">PAROS NO PROGRAMADOS</li>
+					</ol>
+				</nav>
+
+				<table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+					<thead class="">
+					<tr>
+						<td>Semana</td>
+						<td>Fecha</td>
+						<td>Supervisor</td>
+						<td>Sección</td>
+						<td>Turno</td>
+						<td>Hora de Inicio</td>
+						<td>Hora de Término</td>
+						<td>Tiempo en Minutos</td>
+						<td>Tiempo en Porcentaje</td>
+						<td>Código de Máquina</td>
+						<td>Código de Paro</td>
+						<td>Afecta a Cuello de Botella</td>
+						<td>Comentario</td>
+						<td>Medida Correctiva</td>
+						<td>¿Quién?</td>
+						<td>¿Cúando?</td>
+						<td>Comentario del Plan de Acción</td>
+					</tr>
+					</thead>
+					<tbody>
+					@{
+						if (@ViewBag.ParosNoProgramados != null)
+						{
+							@foreach (VQSystemOeeSecondaryPlantOeeUnscheduledStoppage item in @ViewBag.ParosNoProgramados)
+							{
+								<tr>
+									<td>@(item.Semana)</td>
+									<td>@(item.Fecha.ToString("dd-MM-yyyy"))</td>
+									<td>@(item.Supervisor)</td>
+									<td>@(item.Seccion)</td>
+									<td>@(item.Turno)</td>
+									<td>@(item.HoraInicioParo)</td>
+									<td>@(item.HoraTerminoDelParo)</td>
+									<td>@(item.TiempoDeParoMin)</td>
+									<td>@(item.TiempoDeParoPorcentaje)</td>
+									<td>@(item.CodigoDeMaquina)</td>
+									<td>@(item.CodigoDeParo)</td>
+									<td>@(item.AfectaAcuelloDeBotella)</td>
+									<td>@(item.ComentarioParoNoProgramado)</td>
+									<td>@(item.MedidaCorrectivaPropuesta)</td>
+									<td>@(item.Quien)</td>
+									<td>@(item.Cuando)</td>
+									<td>@(item.ComentarioPlanDeAccion)</td>
+								</tr>
+							}
+						}
+					}	
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script>
+
+		(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+			
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+
+
+			var table = new DataTable('#myTable', {
+				language: {
+					url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+				},
+				 order: [
+				[0, 'desc'],
+				[1, 'desc']
+				]
+			});
+
+
+		});
+
+	})();
+
+
+    function exportToXLSX() {
+        TableToExcel.convert(document.getElementById("table1"), {
+          name: "Paros No Programados Planta Secundaria.xlsx",
+          sheet: {
+            name: "Sheet"
+          }
+        });
+        return false;
+    }
+
+</script>

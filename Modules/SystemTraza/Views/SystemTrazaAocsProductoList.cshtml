@@ -1,0 +1,278 @@
+@using static WebApplicationPlanta.Models.SystemTrazaModel
+@addTagHelper *, WebApplicationPlanta
+
+@{
+    var Productos = ViewBag.SystemTrazaProductoList as List<SystemTrazaProductoDto>;
+}
+
+<div class="card">
+    <div class="card-body">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item" <a asp-controller="SystemTraza" asp-action="Index"></a>TRAZABILIDAD</li>
+                <li class="breadcrumb-item active" aria-current="page">PRODUCTOS</li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <div class="col">
+                <a data-bs-toggle="offcanvas" href="#offcanvasProductos" role="button"
+                aria-controls="offcanvasExample" id="btnNuevoProducto" class="btn btn-outline-primary" title="Nuevo Producto">
+                    <i class="fa-solid fa-plus"></i> NUEVO
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTableProducto">
+                    <thead>
+                        <tr>
+                            <th>COD PROD</th>
+                            <th>ESPECIE</th>
+                            <th>PRODUCTO NOMBRE</th>
+                            <th>ESPECIE CIENTÍFICO</th>
+                            <th>LÍNEA ELABORACIÓN</th>
+                            <th>PRODUCTO TIPO</th>
+                            <th>PRESENTACIÓN</th>
+                            <th>TIPO PRESENTACIÓN</th>
+                            <th>PRODUCTO DESCRIPCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(SystemTrazaProductoDto item in Productos)
+                        {
+                            <tr>
+                                <td>@item.CodProd</td>
+                                <td>@item.Especie</td>
+                                <td>@item.ProductoNombre</td>
+                                <td>@item.EspecieCientifico</td>
+                                <td>@item.LineaElaboracion</td>
+                                <td>@item.ProductoTipo</td>
+                                <td>@item.Presentacion</td>
+                                <td>@item.TipoPresentacion</td>
+                                <td>@item.ProductoDescripcion</td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!--Modal para agregar nuevo Producto-->
+@if(Productos.Count > 0)
+{
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasProductos" aria-labelledby="offcanvasRightLabel">
+        <div class="offcanvas-header">
+            <h5 id="offcanvasRightLabel"><b>Productos</b></h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+        <div class="mb-3">
+            <label for="input-aocs-codProd"><b>CÓDIGO PRODUCTO</b></label>
+            <input type="text" class="form-control" id="input-aocs-codProd" placeholder="CodProd"/>
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-especie"><b>ESPECIE</b></label>
+            <input type="text" class="form-control" id="input-aocs-especie" placeholder="Especie"/>
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-productoNombre"><b>PRODUCTO NOMBRE</b></label>
+            <input type="text" class="form-control" id="input-aocs-productoNombre" placeholder="Producto Nombre"/>
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-especieCientifico"><b>ESPECIE CIENTÍFICO</b></label>
+            <input type="text" class="form-control" id="input-aocs-especieCientifico" placeholder="Especie Científico"/>
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-lineaElaboracion"><b>LÍNEA ELABORACIÓN</b></label>
+            <input type="text" class="form-control" id="input-aocs-lineaElaboracion" placeholder="Línea Elaboración"/>
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-productoTipo"><b>PRODUCTO TIPO</b></label>
+            <input type="text" class="form-control" id="input-aocs-productoTipo" placeholder="Producto Tipo"/>
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-presentacion"><b>PRESENTACIÓN</b></label>
+            <input type="text" class="form-control" id="input-aocs-presentacion" placeholder="Presentación"/>
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-tipoPresentacion"><b>TIPO PRESENTACIÓN</b></label>
+            <input type="text" class="form-control" id="input-aocs-tipoPresentacion" placeholder="Tipo Presentación"/>
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-productoDescripcion"><b>PRODUCTO DESCRIPCIÓN</b></label>
+            <input type="text" class="form-control" id="input-aocs-productoDescripcion" placeholder="Producto Descripción"/>
+        <button class="btn btn-outline-primary mt-5" disabled id="btnSaveProducto" onclick="saveProducto()"><i class="fa-solid fa-save"></i> GUARDAR</button>
+        </div>
+        </div>
+    </div>
+}
+
+<!-- Modal Confirm -->
+<div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog"
+    aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header"></div>
+				<h5 class="modal-title" id="modal_confirm_dialog_label">
+					ACTUALIZAR PRODUCTO
+				</h5>
+			</div>
+			<div class="modal-body">
+				<p id="modal_confirm_dialog_body"></p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+				<button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+			</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function confirmModal(message, callback){
+        let confirmIndex = true;
+        $('#modal_confirm_dialog_body').html(message);
+        $('#modal_confirm_dialog').modal('show');
+        $('#confirm_cancel').on('click', function (){
+            if(confirmIndex){
+                callback(false);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+        $('#confirm_ok').on("click", function(){
+            if(confirmIndex){
+                callback(true);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+    }   
+
+function saveProducto(){
+    Swal.fire({
+        title: `¿Está seguro/a de guardar el producto? <b>${document.getElementById("input-aocs-productoNombre").value}</b>?`,
+        text: "¡Producto nuevo!",
+        showDenyButton: true,
+        showCancelButton: false,
+        confirmButtonText: 'Guardar',
+        denyButtonText: `No Guardar`,
+    }).then((result) => {
+        if (result.isConfirmed) {
+           Swal.fire({
+                title: 'GUARDANDO',
+                html: 'Espere un momento por favor...',
+                showConfirmButton: false
+           });
+           $.ajax({
+            url: "/a605d8b8-4a4b-4fd3-ac7e-f6b09683302b",
+            type: "POST",
+            dataType: "json",
+            data: {
+                "codProd": document.getElementById("input-aocs-codProd").value,
+                "especie": document.getElementById("input-aocs-especie").value,
+                "productoNombre": document.getElementById("input-aocs-productoNombre").value,
+                "especieCientifico": document.getElementById("input-aocs-especieCientifico").value,
+                "lineaElaboracion": document.getElementById("input-aocs-lineaElaboracion").value,
+                "productoTipo": document.getElementById("input-aocs-productoTipo").value,
+                "presentacion": document.getElementById("input-aocs-presentacion").value,
+                "tipoPresentacion": document.getElementById("input-aocs-tipoPresentacion").value,
+                "productoDescripcion": document.getElementById("input-aocs-productoDescripcion").value,
+            },
+            success: function(resp){
+                if(resp.estado == "ok"){
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Guardado!',
+                        showConfirmButton: false,
+                        timer: 1500
+                    });
+
+                    setInterval(clean, 2000)
+    
+                }else{
+                    Swal.fire(
+                        'Error!',
+                        'Ha ocurrido un error al guardar el almacen.',
+                        'error'
+                    )
+                }
+            }
+           });
+            
+        }
+    })
+}
+
+
+
+</script>
+
+<script>
+
+    function clean(){
+        location.href = "/f7b3b3b4-1b3b-4b3b-8b3b-1b3b3b3b3b3b";
+
+    }
+
+    document.addEventListener('DOMContentLoaded', function(){
+
+    document.getElementById('btnSaveProducto').disabled = true;
+
+    document.getElementById('input-aocs-codProd').addEventListener('input', checkSelections);
+    document.getElementById('input-aocs-especie').addEventListener('input', checkSelections);
+    document.getElementById('input-aocs-productoNombre').addEventListener('input', checkSelections);
+    document.getElementById('input-aocs-especieCientifico').addEventListener('input', checkSelections);
+    document.getElementById('input-aocs-lineaElaboracion').addEventListener('input', checkSelections);
+    document.getElementById('input-aocs-productoTipo').addEventListener('input', checkSelections);
+    document.getElementById('input-aocs-presentacion').addEventListener('input', checkSelections);
+    document.getElementById('input-aocs-tipoPresentacion').addEventListener('input', checkSelections);
+    document.getElementById('input-aocs-productoDescripcion').addEventListener('input', checkSelections);
+});
+
+function checkSelections() {
+    const codProd = document.getElementById('input-aocs-codProd').value;
+    const especie = document.getElementById('input-aocs-especie').value;
+    const productoNombre = document.getElementById('input-aocs-productoNombre').value;
+    const especieCientifico = document.getElementById('input-aocs-especieCientifico').value;
+    const lineaElaboracion = document.getElementById('input-aocs-lineaElaboracion').value;
+    const productoTipo = document.getElementById('input-aocs-productoTipo').value;
+    const presentacion = document.getElementById('input-aocs-presentacion').value;
+    const tipoPresentacion = document.getElementById('input-aocs-tipoPresentacion').value;
+    const productoDescripcion = document.getElementById('input-aocs-productoDescripcion').value;
+    
+    
+    document.getElementById('btnSaveProducto').disabled = !(codProd && especie && 
+        productoNombre && especieCientifico && lineaElaboracion && productoTipo && 
+        presentacion && tipoPresentacion && productoDescripcion);
+
+}
+</script>
+
+
+<script>
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+			if ($('#myTableProducto').length) {
+				$('#myTableProducto').DataTable({
+					language: {
+						"url": "https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json"
+					},
+				});
+			}
+		});
+	})();
+</script>

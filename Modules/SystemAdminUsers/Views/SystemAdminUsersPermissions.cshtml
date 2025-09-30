@@ -1,0 +1,344 @@
+﻿@using WebApplicationPlanta.Models
+
+
+<div class="card">
+
+  <div class="card-body">
+
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Main" asp-action="Index">INICIO</a></li>
+        @{
+          if (@ViewBag.Users != null)
+          {
+            <li class="breadcrumb-item active" aria-current="page">USUARIOS</li>
+          }
+        }
+
+      </ol>
+    </nav>
+
+    @{
+      if (@ViewBag.Users == null)
+      {
+        // todo:
+      }
+      else
+      {
+
+        <table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Nombre</th>
+              <th>Cargo</th>
+              <th>Email</th>
+              <th>Departamento</th>
+              <th>Teléfono</th>
+              <th>Centro de Costo</th>
+              <th>Cumpleaños</th>
+              <th>Ciudad</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (@ViewBag.Users != null)
+            {
+              @foreach (SystemAdminUserADModel userAd in @ViewBag.Users)
+              {
+                <tr>
+                  <td>@userAd.UserName</td>
+                  <td>@userAd.FullName</td>
+                  <td>@userAd.Title</td>
+                  <td>@userAd.Email</td>
+                  <td>@userAd.Department</td>
+                  <td>@userAd.PhoneNumber</td>
+                  <td>@userAd.CenterCost</td>
+                  <td>@userAd.BirthDate</td>
+                  <td>@userAd.City</td>
+                  <td>
+                    <button 
+                      class="btn btn-primary"
+                      onclick="openPermisions('@AesEncryption.Encrypt(Newtonsoft.Json.JsonConvert.SerializeObject(@userAd))')">
+                      <i class="fa-solid fa-pen-to-square"></i></button></td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+
+
+        <div class="modal fade" id="modalEstandar" tabindex="-1" role="dialog" aria-labelledby="modalEstandar"
+          aria-hidden="true">
+          <div class="modal-dialog modal-fullscreen" role="document">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="modalEstandarLabel">Sistemas</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                </button>
+              </div>
+              <div class="modal-body background-01">
+                <form name="formEstandar" class="needs-validation" novalidate id="formEstandar">
+                  <div class="row">
+                    <div class="col-lg-6 offset-lg-3">
+                      @foreach (SystemForUsers paro in @ViewBag.SystemAvailables)
+                      {
+                        <div class="card mt-2">
+                          <div class="card-body">
+                            <div class="form-check form-switch">
+                              <input type="checkbox" id="sistema_@(paro.Key)" name="sistema_@(paro.Key)" value="@(paro.Value)"
+                                class="form-check-input">
+                              <label class="custom-control-label small" for="sistema_@(paro.Key)"
+                                id="sistema_@(paro.Key)_label">@(paro.Description)</label>
+                            </div>
+                            @foreach (ModulesForSystem m in paro.Modules)
+                            {
+                              <div class="form-check form-switch">
+                                <input type="checkbox" id="@(paro.Key)_modulo_@(m.Key)" name="@(paro.Key)_modulo_@(m.Key)"
+                                  value="@Newtonsoft.Json.JsonConvert.SerializeObject(@m)" class="form-check-input">
+                                <label class="custom-control-label small" for="@(paro.Key)_modulo_@(m.Key)"
+                                  id="@(paro.Key)_modulo_@(m.Key)_label">@(
+                          m.Description
+                            )</label>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      }
+                      <div class="card mt-3" id="botonera">
+                        <div class="card-body text-end">
+                          <button type="submit" class="btn btn-outline-primary" id="btnSubmit">Guardar</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Confirm-->
+        <div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog"
+          aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+          <div class="modal-dialog" role="document">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="modal_confirm_dialog_label">
+                  Sistemas
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body">
+                <p id="modal_confirm_dialog_body"></p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!--toast message-->
+        <div class="toast-container position-fixed bottom-0 end-0 p-3">
+          <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+              <!--<img src="/img/logo.jpg" class="rounded me-2" alt="...">-->
+              <strong class="me-auto">Permisos de Usuario</strong>
+              <small>0 mins atrás</small>
+              <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toast-body">
+              Hello, world! This is a toast message.
+            </div>
+          </div>
+        </div>
+
+      }
+    }
+  </div>
+</div>
+
+
+
+
+<script>
+
+
+  const formS = document.formEstandar;
+
+  function confirmModal(message, callback) {
+    var confirmIndex = true;
+    $("#modal_confirm_dialog_body").html(message);
+    $("#modal_confirm_dialog").modal("show");
+    $("#confirm_cancel").on("click", function () {
+      if (confirmIndex) {
+        callback(false);
+        $("#modal_confirm_dialog").modal("hide");
+        confirmIndex = false;
+      }
+    });
+    $("#confirm_ok").on("click", function () {
+      if (confirmIndex) {
+        callback(true);
+        $("#modal_confirm_dialog").modal("hide");
+        confirmIndex = false;
+      }
+    });
+  }
+
+  var usuario = null;
+
+  openPermisions = (_usuario) => {
+
+    console.log(_usuario);
+    formS.reset();
+
+    usuario = _usuario;
+
+    $("#modalEstandar").modal("show");
+
+    try {
+      $.ajax({
+        url: "/3dec373c-854e-4584-b375-ab5cd7cdcd6b",
+        type: "GET",
+        dataType: "json",
+        data: { recurso: usuario },
+        success: function (resp) {
+          if (resp.estado == "ok") {
+            const sistemas = JSON.parse(resp.msg);
+            sistemas.map((s) => {
+              s_check = document.getElementById(`sistema_${s.Key}`);
+              if (s_check != null) {
+                s_check.checked = true;
+                s.Modules.map((m) => {
+                  m_check = document.getElementById(`${s.Key}_modulo_${m.Key}`);
+                  m_check.checked = true;
+                });
+              }
+            });
+
+            const ToastMessage = document.getElementById('toast-body');
+            const toastLiveExample = document.getElementById('liveToast');
+            const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+            ToastMessage.innerHTML = `Sistemas permitidos : ${sistemas.length}`;
+
+            toastBootstrap.show()
+
+          } else {
+            // usuario no posee permisos
+          }
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+          alert("Error - " + errorThrown);
+        },
+      });
+    } catch (e) {
+      console.log("e", e);
+    }
+  };
+
+  (function () {
+    "use strict";
+    window.addEventListener("load", function () {
+      let items = document.querySelectorAll(".container");
+      items[0].classList.remove("container");
+      items[0].classList.add("container-fluid");
+      items[1].classList.remove("container");
+      items[1].classList.add("container-fluid");
+
+     	var table = new DataTable('#myTable', {
+				language: {
+					url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+				},
+			});
+
+    });
+  })();
+
+  (function () {
+    "use strict";
+    window.addEventListener(
+      "load",
+      function () {
+        var forms = document.getElementsByClassName("needs-validation");
+        var validation = Array.prototype.filter.call(forms, function (form) {
+          form.addEventListener(
+            "submit",
+            function (event) {
+              if (form.checkValidity() === false) {
+                console.log("formulario no es valido");
+              } else {
+                confirmModal(
+                  "Está seguro/a que desea guardar ?",
+                  function (confirm) {
+                    if (confirm) {
+                      try {
+                        const formSerialize = $(formS).serializeArray();
+                        var obj = { sistema: [], usuario: [] };
+                        formSerialize.map((element, i) => {
+                          var t = element.name.split("_");
+
+                          if (t[0] == "sistema") {
+                            obj.sistema.push({
+                              Key: t[1],
+                              Value: element.value,
+                              Description: $(`#${t[0]}_${t[1]}_label`).html(),
+                              Modules: [],
+                            });
+                          } else {
+                            var sis = obj.sistema.filter((x) => x.Key == t[0])[0];
+                            if (sis) {
+                              sis.Modules.push(JSON.parse(element.value));
+                            }
+                          }
+                        });
+
+                        obj.usuario = usuario;
+                        console.log(obj)
+                        $.ajax({
+                          url: "/ec77ff69-1940-4869-be81-e79baf7edfae",
+                          type: "POST",
+                          dataType: "json",
+                          data: { recurso: JSON.stringify(obj) },
+                          success: function (resp) {
+                            if (resp.estado == "ok") {
+
+                            } else {
+
+                            }
+                            const ToastMessage = document.getElementById('toast-body');
+                            const toastLiveExample = document.getElementById('liveToast');
+                            const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+                            ToastMessage.innerHTML = `${resp.msg}`;
+                            toastBootstrap.show();
+
+                          },
+                          error: function (jqXHR, textStatus, errorThrown) {
+                            alert("Error - " + errorThrown);
+                          },
+                        });
+                      } catch (e) {
+                        console.log("excepción", e);
+                      }
+                    }
+                  }
+                );
+              }
+              event.preventDefault();
+              event.stopPropagation();
+            },
+            false
+          );
+        });
+      },
+      false
+    );
+  })();
+
+
+</script>

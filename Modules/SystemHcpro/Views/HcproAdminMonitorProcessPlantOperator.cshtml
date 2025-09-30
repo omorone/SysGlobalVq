@@ -1,0 +1,87 @@
+﻿@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+@using WebApplicationPlanta.Models
+@using static WebApplicationPlanta.Models.SystemHcproModel;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+	List<ProcessPlantOperatorDto> Operators = ViewBag.Operators;
+}
+<style>
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 70vh;
+	}
+
+	.breadcrumb {
+		background-color: transparent;
+	}
+</style>
+
+<div class="card">
+	<div class="card-body">
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a asp-controller="SystemHcpro" asp-action="Index">HCPRO</a></li>
+				<li class="breadcrumb-item active" aria-current="page">OPERARIOS</li>
+			</ol>
+		</nav>
+		<div class="row">
+			<div class="col">
+				<table class="table table-bordered table-sm  mt-3 table-hover" id="myTable">
+					<thead>
+						<tr>
+							<th>RUN</th>
+							<th>NOMBRES</th>
+							<th>APELLIDOS</th>
+							<th>CARGO</th>
+							<th>SUPERVISOR</th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (ProcessPlantOperatorDto item in Operators)
+						{
+							<tr>
+								<td>@(item.Identifier)</td>
+								<td>@(item.Name)</td>
+								<td>@(item.LastName)</td>
+								<td>@(item.PositionDescription)</td>
+								<td>@(item.Supervisor)</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+
+			if ($('#myTable').length) {
+				$('#myTable').DataTable({
+					language: {
+						"url": "https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json"
+					},
+				});
+			}
+		});
+		
+	})();
+
+</script>

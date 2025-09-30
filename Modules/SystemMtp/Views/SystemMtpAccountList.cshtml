@@ -1,0 +1,98 @@
+﻿@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+@using static WebApplicationPlanta.Models.SystemMtpModel
+
+<style>
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 70vh;
+	}
+
+	.breadcrumb {
+		background-color: transparent;
+	}
+		.highlight {
+		background-color: yellow;
+		font-weight: bold;
+	}
+</style>
+
+<div class="card">
+	<div class="card-body">
+		<div class="row">
+			<div class="col">
+				<nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a asp-controller="SystemMtp" asp-action="Index">MTP</a></li>
+						<li class="breadcrumb-item active" aria-current="page">CUENTAS</li>
+					</ol>
+				</nav>
+			</div>
+		</div>
+
+		<table class="table table-bordered table-sm tableFixHead mt-3" id="myTable">
+			<thead>
+				@{
+					List<string> HeaderStr = new List<string>(["CL.COSTE", "CLASIFICACIÓN", "DENOM.CLASE DE COSTE", "RESPONSABLE", "GRUPO"]);
+					var contador = 0;
+				}	
+				<tr>
+				@{
+					@foreach (string Label in HeaderStr)
+					{
+					<th>@(Label)</th>
+					}
+				}
+				</tr>
+			</thead>
+			<tbody>
+				@{
+					var i = 1;
+					if (@ViewBag.Op != null)
+					{
+						@foreach (VQSystemMtpAccount item in @ViewBag.Op)
+						{
+							<tr>
+								<td>@(item.ClCoste)</td>
+								<td>@(item.Clasificacion)</td>
+								<td>@(item.DenomClaseDeCoste)</td>
+								<td>@(item.Responsable)</td>
+								<td>@(item.Grupo)</td>
+							</tr>
+							i++;
+						}
+					}
+				}
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<script>
+
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+
+			
+		var table = new DataTable('#myTable', {
+			language: {
+				url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+			},
+			order: [
+					[4, 'asc'],
+					[3, 'asc']
+			]
+		});
+	
+
+		});
+
+	})();
+
+</script>

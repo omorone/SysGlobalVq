@@ -1,0 +1,94 @@
+﻿@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+@using static WebApplicationPlanta.Models.SystemMtpModel
+
+<style>
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 70vh;
+	}
+
+	.breadcrumb {
+		background-color: transparent;
+	}
+
+</style>
+
+<div class="card">
+
+	<div class="card-body">
+
+		<div class="row">
+			<div class="col">
+				<nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a asp-controller="SystemMtp" asp-action="Index">MTP</a></li>
+						<li class="breadcrumb-item active" aria-current="page">RESPONSABLES DE CECOS</li>
+					</ol>
+				</nav>
+			</div>
+			
+		</div>
+		<table class="table table-bordered table-sm tableFixHead mt-3" id="myTable">
+			<thead>
+				<tr>
+					@{
+						List<string> HeaderStr = new List<string>(["GERENCIA", "CECO", "NOMBRE DE CECO", "NOMBRE", "CORREO"]);
+					
+								@foreach (string Label in HeaderStr)
+								{
+								<th>@(Label)</th>
+								}
+					
+					}
+				</tr>
+			</thead>
+			<tbody>
+
+				@foreach (VQSystemMtpUser item in @ViewBag.Op)
+				{	
+					if(item.Ceco !="TODOS"){
+						<tr>
+							<td>@(item.Gerencia)</td>
+							<td>@(item.Ceco)</td>
+							<td>@(item.NombreCeco)</td>
+							<td>@(item.Nombre)</td>
+							<td>@(item.Correo)</td>
+						</tr>
+					}
+				}
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<script>
+
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+
+
+			var table = new DataTable('#myTable', {
+				language: {
+					url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+				},
+				order: [
+				[0, 'asc']
+				
+				]
+			});
+
+		});
+
+	})();
+
+
+
+
+</script>

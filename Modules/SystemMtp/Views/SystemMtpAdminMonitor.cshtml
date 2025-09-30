@@ -1,0 +1,296 @@
+﻿@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<style>
+	h1 {
+		font-size: 2rem !important;
+	}
+</style>
+
+<div class="card pb-4 bg-">
+
+	<div class="card-body">
+		<div class="row">
+			<div class="col">
+				<nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a asp-controller="SystemMtp" asp-action="Index">MTP</a></li>
+						<li class="breadcrumb-item active" aria-current="page">ADMINISTRADOR</li>
+					</ol>
+				</nav>
+			</div>
+			<div class="row">
+				<div class="col-12 col-md-6 col-lg-3 mt-4">
+					<a asp-controller="SystemMtp" asp-action="SystemMtpAdminMonitorUserList">
+						<div class="card text-white bg-secondary">
+							<div class="card-header text-center small">
+
+							</div>
+							<div class="card-body">
+								<div class="text-center">
+									<h1>@(ViewBag.OpUserTotal)</h1>
+								</div>
+							</div>
+							<div class="card-footer text-center">
+								USUARIOS
+							</div>
+						</div>
+					</a>
+				</div>
+
+				<div class="col-12 col-md-6 col-lg-3 mt-4">
+					<a asp-controller="SystemMtp" asp-action="SystemMtpAdminMonitorCecoList">
+
+						<div class="card text-white bg-secondary">
+							<div class="card-header text-center small">
+
+							</div>
+							<div class="card-body">
+								<div class="text-center">
+									<h1>@(ViewBag.OpCecoTotal)</h1>
+								</div>
+							</div>
+							<div class="card-footer text-center">
+								CECOS
+							</div>
+						</div>
+					</a>
+				</div>
+
+				<div class="col-12 col-md-6 col-lg-3 mt-4">
+					<a asp-controller="SystemMtp" asp-action="SystemMtpAdminMonitorAccountList">
+						<div class="card text-white bg-secondary">
+							<div class="card-header text-center small">
+							</div>
+							<div class="card-body">
+								<div class="text-center">
+									<h1>@(ViewBag.OpAccountTotal)</h1>
+								</div>
+							</div>
+							<div class="card-footer text-center">
+								CUENTAS
+							</div>
+						</div>
+					</a>
+				</div>
+
+				<div class="col-12 col-md-6 col-lg-3 mt-4">
+					<a asp-controller="SystemMtp" asp-action="SystemMtpAdminMonitorResponsiblesAccountList">
+						<div class="card text-white bg-secondary">
+							<div class="card-header text-center small">
+							</div>
+							<div class="card-body">
+								<div class="text-center">
+									<h1>@(ViewBag.OpResponsiblesAccountTotal)</h1>
+								</div>
+							</div>
+							<div class="card-footer text-center">
+								RESPONSABLES DE CUENTAS
+							</div>
+						</div>
+					</a>
+				</div>
+
+
+			</div>
+		</div>
+	</div>
+</div>
+<!--
+<div class="card mt-5">
+	<div class="card-body">
+		<div class="row">
+			<div class="col-12 ">
+				configuración
+				@{
+					List<string> Months = new List<string> { "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO",
+				"JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE" };
+				}
+				<form name="formEstandar" class="needs-validation" novalidate id="formEstandar">
+					<table class="table">
+						<thead>
+							<tr>
+								<th><b>AÑO</b></th>
+								@foreach (var month in Months)
+								{
+									<th><b>@month</b></th>
+
+								}
+							</tr>
+						</thead>
+						<tbody>
+							@{
+
+								foreach (var item in ViewBag.Years)
+								{
+
+									<tr>
+										<td><b>@item.Value</b></td>
+										@foreach (var month in Months)
+										{
+											<td>
+												<div class="form-check form-switch mb-1">
+													<input type="radio" id="@(item.Value)_@(month)" name="@(item.Value)_@(month)"
+														value="@(month)" class="form-check-input">
+													<label class="custom-control-label small"
+														for="@(item.Value)_@(month)">@month</label>
+												</div>
+											</td>
+										}
+
+									</tr>
+								}
+
+
+							}
+
+					</table>
+
+					<div class="row ">
+						<div class="col text-end">
+							<button type="submit" class="btn btn-primary" id="btnSubmit">Guardar</button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>-->
+
+<!-- Modal Confirm-->
+<div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog"
+	aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="modal_confirm_dialog_label">
+					MTP
+				</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<p id="modal_confirm_dialog_body"></p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+				<button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script>
+
+	const formS = document.formEstandar;
+	function confirmModal(message, callback) {
+		var confirmIndex = true;
+		$("#modal_confirm_dialog_body").html(message);
+		$("#modal_confirm_dialog").modal("show");
+		$("#confirm_cancel").on("click", function () {
+			if (confirmIndex) {
+				callback(false);
+				$("#modal_confirm_dialog").modal("hide");
+				confirmIndex = false;
+			}
+		});
+		$("#confirm_ok").on("click", function () {
+			if (confirmIndex) {
+				callback(true);
+				$("#modal_confirm_dialog").modal("hide");
+				confirmIndex = false;
+			}
+		});
+	}
+
+
+	(function () {
+		"use strict";
+		window.addEventListener(
+			"load",
+			function () {
+				var forms = document.getElementsByClassName("needs-validation");
+				var validation = Array.prototype.filter.call(forms, function (form) {
+					form.addEventListener(
+						"submit",
+						function (event) {
+							if (form.checkValidity() === false) {
+								console.log("formulario no es valido");
+							} else {
+								confirmModal(
+									"Está seguro/a que desea guardar ?",
+									function (confirm) {
+										if (confirm) {
+											try {
+
+												const formSerialize = $(formS).serializeArray();
+												console.log(formSerialize);
+
+												var obj = { anios: [] };
+
+												formSerialize.map((element, i) => {
+
+													var t = element.name.split("_");
+
+													console.log(`${t[0]}  - ${t[1]}`);
+													obj.anios.push({year:t[0],month:t[1]});
+
+												});
+
+
+
+
+												console.log(obj)
+
+												
+										
+												$.ajax({
+												  url: "/da9301ae-b9c1-42ce-81e0-2ca5eb19a315",
+												  type: "POST",
+												  dataType: "json",
+												  data: { jsonEstandar: JSON.stringify(obj) },
+												  success: function (resp) {
+													if (resp.estado == "ok") {
+
+													} else {
+
+													}
+													const ToastMessage = document.getElementById('toast-body');
+													const toastLiveExample = document.getElementById('liveToast');
+													const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+													ToastMessage.innerHTML = `${resp.msg}`;
+													toastBootstrap.show();
+
+												  },
+												  error: function (jqXHR, textStatus, errorThrown) {
+													alert("Error - " + errorThrown);
+												  },
+												});
+											
+
+											} catch (e) {
+												console.log("excepción", e);
+											}
+										}
+									}
+								);
+							}
+							event.preventDefault();
+							event.stopPropagation();
+						},
+						false
+					);
+				});
+			},
+			false
+		);
+	})();
+
+
+</script>

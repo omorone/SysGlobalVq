@@ -1,0 +1,1124 @@
+
+<style>
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .breadcrumb {
+        background-color: transparent;
+    }
+</style>
+
+
+<!--formulario oee primaria-->
+<form name="formOee" class="needs-validation" novalidate id="formOee">
+    <div class="card">
+        <div class="card-body">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                     <li class="breadcrumb-item"><a asp-controller="SystemOee" asp-action="Index">OEE</a></li>
+                     <li class="breadcrumb-item active" aria-current="page">PRIMARIA</li>
+                </ol>
+            </nav>
+            <div class="row">
+                <div class="col-lg-4 ">
+                    <!--Datos de Turno-->
+                    <div class="card mb-4 box-shadow pb-3">
+                        <div class="card-header">
+                            <h6 id="dt_description">Datos de Turno</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12 pb-3">
+                                    <label for="dt_su" class="small" id="dt_su_label">Supervisor</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" class="form-control form-control-sm" id="dt_su" name="dt_su"
+                                               aria-describedby="dt_suHelp" value="@ViewBag.User.FullName" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-lg-8">
+                                    <label for="dt_f" class="small" id="dt_f_label">Fecha</label>
+                                </div>
+                                <div class="col-6 col-lg-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="date" class="form-control form-control-sm" id="dt_f" name="dt_f"
+                                               aria-describedby="dt_fHelp" required>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-lg-8">
+                                    <label for="dt_ht" class="small" id="dt_ht_label">Horas del Turno</label>
+                                </div>
+                                <div class="col-6 col-lg-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" value="" min="0" step="0.1" class="form-control form-control-sm" id="dt_ht" name="dt_ht" aria-describedby="dt_htHelp" placeholder="valor" required>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-lg-8">
+                                    <label for="dt_se" class="small font-weight-bold" id="dt_se_label">Sección</label>
+                                    @foreach (KeyValuePair<int, string> seccion in @ViewBag.Secciones)
+                                    {
+                                        <div class="custom-control custom-switch mb-1">
+                                            <input type="radio" id="dt_se_@(seccion.Key)" name="dt_se" value="@(seccion.Value)" class="custom-control-input" required>
+                                            <label class="custom-control-label small" for="dt_se_@(seccion.Key)">@seccion.Value</label>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-4">
+                                    <label for="dt_t" class="small font-weight-bold" id="dt_t_label">Turno</label>
+                                    @foreach (KeyValuePair<string, string> turno in @ViewBag.Turnos)
+                                    {
+                                        <div class="custom-control custom-switch ">
+                                            <input type="radio" id="dt_t_@(turno.Key)" name="dt_t" value="@(turno.Value)" class="custom-control-input" required>
+                                            <label class="custom-control-label small" for="dt_t_@(turno.Key)">@turno.Value</label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 ">
+                    <!--Imagen de línea seleccionada-->
+                    <div class="card mb-4 box-shadow pb-3" id="linea_seleccionada_img">
+                        <div class="card-header"><h6>Línea</h6></div>
+                        <div class="card-body">
+                            <div class="row ">
+                                <div class="col-12">
+                                    <img src="/img/logo.jpg" class="img-fluid" alt="" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 ">
+                    <!--Productividad-->
+                    <div class="card mb-4 box-shadow pb-3">
+                        <div class="card-header"><h6 id="p_description">Productividad</h6></div>
+                        <div class="card-body">
+                            <div class="row ">
+                                <div class="col-8">
+                                    <label for="p_npdt" class="small font-weight-bold" id="p_npdt_label">Número de Personas Durante el Turno</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="p_npdt" name="p_npdt" aria-describedby="p_npdtHelp" placeholder="valor" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="p_npo" class="small" id="p_npo_label">Número de Personas Objetivo</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="p_npo" name="p_npo" aria-describedby="p_npoHelp" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="p_e" class="small" id="p_e_label">Productividad Efectiva (Uni/Persona)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="p_e" name="p_e" aria-describedby="p_eHelp" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="p_op" class="small" id="p_op_label">Objetivo Productividad (Uni/Persona)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" value="" min="0" class="form-control" id="p_op" name="p_op" aria-describedby="p_opHelp" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="p_cp" class="small" id="p_cp_label">Cumplimiento Productividad %</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="p_cp" name="p_cp" aria-describedby="p_cpHelp" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 ">
+                    <!--Disponibilidad-->
+                    <div class="card mb-4 box-shadow pb-3">
+                        <div class="card-header">
+                            <div class="row">
+                                <div class="col-11">
+                                    <h6 id="d_description">Disponibilidad</h6>
+                                </div>
+                                <div class="col-1">
+                                    <a data-toggle="tooltip" data-placement="top" data-html="true" title="<div>Tiempo Operativo</div> <i class='fa-solid fa-divide'></i> <div>Tiempo Turno</div>"><i class="fa-solid fa-circle-question"></i></a>
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="d_tdt" class="small" id="d_tdt_label">Tiempo Disponible Turno (min)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="d_tdt" name="d_tdt" aria-describedby="d_tdtHelp" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="d_tpp" class="small" id="d_tpp_label">Tiempo de Paro Programado (min)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="d_tpp" name="d_tpp" aria-describedby="d_tppHelp" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="d_tpnp" class="small" id="d_tpnp_label">Tiempo de Paro no Programado (min)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="d_tpnp" name="d_tpnp" aria-describedby="d_tpnpHelp" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="d_tlsp" class="small font-weight-bold" id="d_tlsp_label">Tiempo Línea sin Producción (min)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="d_tlsp" name="d_tlsp" aria-describedby="d_tlspHelp" placeholder="valor" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="d_to" class="small" id="d_to_label">Tiempo Operativo (min)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="d_to" name="d_to" aria-describedby="d_toHelp" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="d_td" class="small" id="d_td_label">Tiempo Disponible %</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="d_td" name="d_td" aria-describedby="d_tdHelp" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 ">
+                    <!--Eficiencia-->
+                    <div class="card mb-4 box-shadow pb-3">
+                        <div class="card-header">
+                            <div class="row">
+                                <div class="col-11">
+                                    <h6 id="e_description">Eficiencia</h6>
+                                </div>
+                                <div class="col-1">
+                                    <a data-toggle="tooltip" data-placement="top" data-html="true" title="<div>(Tiempo de ciclo <i class='fa-solid fa-xmark'></i> Unidades Entrantes)</div> <i class='fa-solid fa-divide'></i> <div>Tiempo Operativo</div>"><i class="fa-solid fa-circle-question"></i></a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="e_tc" class="small" id="e_tc_label">Tiempo de ciclo (min/uni)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="e_tc" name="e_tc" aria-describedby="e_tcHelp" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="e_ue" class="small font-weight-bold" id="e_ue_label">Unidades Entrantes</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="e_ue" name="e_ue" aria-describedby="e_ueHelp" placeholder="valor" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="e_e" class="small" id="e_e_label">Eficiencia (%)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" value="" min="0" class="form-control" id="e_e" name="e_e" aria-describedby="e_eHelp" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 ">
+                    <!--Calidad-->
+                    <div class="card mb-4 box-shadow pb-3">
+                        <div class="card-header">
+                            <div class="row">
+                                <div class="col-11">
+                                    <h6 id="c_description">Calidad</h6>
+                                </div>
+                                <div class="col-1">
+                                    <a data-toggle="tooltip" data-placement="top" data-html="true" title="<div>Degradación Planta</div> <i class='fa-solid fa-divide'></i> <div>Unidades Entrantes</div>"><i class="fa-solid fa-circle-question"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="c_pd" class="small font-weight-bold" id="c_pd_label">Degradación Planta (Piezas DM+G+CR)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" value="" min="0" class="form-control" id="c_pd" name="c_pd" aria-describedby="c_pdHelp" placeholder="valor" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="c_c" class="small" id="c_c_label">Calidad (%)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" value="" min="0" class="form-control" id="c_c" name="c_c" aria-describedby="c_cHelp" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8 bg-light">
+                                    <label for="c_boeel" class="small" id="c_boeel_label">OEE</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" class="form-control" id="c_boeel" name="c_boeel" aria-describedby="c_boeelHelp" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="c_bd" class="small" id="c_bd_label">Disponibilidad</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" value="" min="0" class="form-control" id="c_bd" name="c_bd" aria-describedby="c_bdHelp" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="c_be" class="small" id="c_be_label">Eficiencia</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" value="" min="0" class="form-control" id="c_be" name="c_be" aria-describedby="c_beHelp" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="c_bc" class="small" id="c_bc_label">Calidad</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" value="" min="0" class="form-control" id="c_bc" name="c_bc" aria-describedby="c_bcHelp" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="c_boee" class="small font-italic" id="c_boee_label">OEE (%)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" value="" min="0" class="form-control" id="c_boee" name="c_boee" aria-describedby="c_boeeHelp" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="c_bp" class="small font-italic" id="c_bp_label">Productividad</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" value="" min="0" class="form-control" id="c_bp" name="c_bp" aria-describedby="c_bpHelp" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!--Desviación eficiente oee-->
+                <div class="col-lg-12">
+                    <div class="card mb-4 box-shadow mb-3" id="de_card">
+                        <div class="card-header">Desviación Eficiencia OEE</div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered  table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th class="small font-weight-bold">#</th>
+                                            <th class="small font-weight-bold">Hora Inicio Paro</th>
+                                            <th class="small font-weight-bold">Hora Término Paro</th>
+                                            <th class="small font-weight-bold">Tiempo de Paro (min)</th>
+                                            <th class="small font-weight-bold">Tiempo de Paro (%)</th>
+                                            <th class="small font-weight-bold">Código de Maquina</th>
+                                            <th class="small font-weight-bold">Código de Paro</th>
+                                            <th class="small font-weight-bold">¿Afecta a cuello de botella?</th>
+                                            <th class="small font-weight-bold">Comentario Paro No Programado</th>
+                                            <th class="small font-weight-bold">Medida Correctiva Propuesta</th>
+                                            <th class="small font-weight-bold">¿Quién?</th>
+                                            <th class="small font-weight-bold">¿Cuándo?</th>
+                                            <th class="small font-weight-bold">Comentario Plan de Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="row">
+                                <div class="col-12 text-right ">
+                                    <a data-toggle="modal" data-target="#modalAddDe" class="btn btn-link btn-sm" href="#"><i class="fa-solid fa-circle-plus fa-2x"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--Desviación productividad-->
+                <div class="col-lg-12">
+                    <div class="card mb-4 box-shadow mb-3" id="dp_card">
+                        <div class="card-header">Desviación Productividad</div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered  table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th class="small font-weight-bold">#</th>
+                                            <th class="small font-weight-bold">Motivo Desviación al estándar de MO</th>
+                                            <th class="small font-weight-bold">Propuesta Plan de Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="row">
+                                <div class="col-12 text-right ">
+                                    <a data-toggle="modal" data-target="#modalAddDp" class="btn btn-link btn-sm" href="#"><i class="fa-solid fa-circle-plus fa-2x"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-12 mt-4 text-right">
+                    <!--Botón guardar-->
+                    <button type="submit" class="btn btn-primary btn-sm" id="btnSubmit">Guardar</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</form>
+
+<!--Modal nueva desviación eficiente oee-->
+<div class="modal fade" id="modalAddDe" tabindex="-1" role="dialog" aria-labelledby="modalAddDeLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form name="formDe" class="needs-validation2" novalidate id="formDe">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalAddDeLabel">Desviación Eficiencia OEE</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        <i class="fa fa-close"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="de_in" class="small" id="de_in_label">Hora Inicio Paro</label>
+                                <input type="time" class="form-control form-control-sm" id="de_in"
+                                       name="de_in" aria-describedby="de_inHelp"
+                                       placeholder="valor" required>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="de_te" class="small" id="de_te_label">Hora Término del Paro</label>
+                                <input type="time" class="form-control form-control-sm" id="de_te"
+                                       name="de_te" aria-describedby="de_teHelp"
+                                       placeholder="valor" required>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="de_ti" class="small" id="de_ti_label">Tiempo de Paro (min)</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" class="form-control form-control-sm" id="de_ti"
+                                       name="de_ti" aria-describedby="de_tiHelp" placeholder=""
+                                       readonly>
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">minutos</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="de_tip" class="small" id="de_tip_label">Tiempo de Paro (%)</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" class="form-control form-control-sm" id="de_tip"
+                                       name="de_tip" aria-describedby="de_tipHelp" placeholder=""
+                                       readonly>
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="de_ma" class="small" id="de_ma_label">Código de Maquina</label>
+                                <select class="form-control form-control-sm" id="de_ma" name="de_ma" required>
+                                    <option value="">Seleccionar Maquina</option>
+                                    @foreach (KeyValuePair<string, string> maquina in @ViewBag.ParosNoProgramadosMaquinas)
+                                    {
+                                        <option value="@(maquina.Key)-@(maquina.Value)">@(maquina.Key)-@(maquina.Value)</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="de_pa" class="small" id="de_pa_label">Código de Paro</label>
+                                <select class="form-control form-control-sm" id="de_pa" name="de_pa" required>
+                                    <option value="">Seleccionar Paro</option>
+                                    @foreach (KeyValuePair<string, string> paro in @ViewBag.ParosNoProgramadosParos)
+                                    {
+                                        <option value="@(paro.Key)-@paro.Value">@(paro.Key)-@(paro.Value)</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="dt_acb" class="small font-weight-bold" id="de_acb_label">¿Afecta a cuello de Botella?</label>
+                            <div class="custom-control custom-switch mb-1">
+                                <input type="radio" id="de_acb_1" name="de_acb" value="si" class="custom-control-input" required>
+                                <label class="custom-control-label small" for="de_acb_1">SI</label>
+                            </div>
+                            <div class="custom-control custom-switch mb-1">
+                                <input type="radio" id="de_acb_2" name="de_acb" value="no" class="custom-control-input" required>
+                                <label class="custom-control-label small" for="de_acb_2">NO</label>
+                            </div>
+                            <small id="de_acbHelp1" class="form-text text-muted">El tiempo de espera de otros recursos causados por algún paro del cuello de botella se considera como tiempo no ocupado.</small>
+                            <small id="de_acblHelp" class="form-text text-muted mb-3">Si otro recurso es la causa del paro del cuello de botella, el paro debe reportarse tanto en el cuello de botella como en el recurso afectado.</small>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="de_co" class="small" id="de_co_label">Comentario Paro No Programado</label>
+                                <textarea class="form-control" id="de_co" name="de_co" rows="3" required></textarea>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="de_mcp" class="small" id="de_mcp_label">Medida Correctiva Propuesta</label>
+                                <textarea class="form-control" id="de_mcp" name="de_mcp" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="col-12 pb-3">
+                            <label for="de_mcpq" class="small" id="de_mcpq_label">¿Quién?</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control form-control-sm" id="de_mcpq" name="de_mcpq" aria-describedby="de_mcpqHelp">
+                            </div>
+                        </div>
+                        <div class="col-12 pb-3">
+                            <label for="de_mcpc" class="small" id="de_mcpc_label">¿Cuándo?</label>
+                            <div class="input-group input-group-sm">
+                                <input type="date" class="form-control form-control-sm" id="de_mcpc" name="de_mcpc" aria-describedby="de_mcpcHelp">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="de_mcpcpa" class="small" id="de_mcpcpa_label">Comentario Plan de Acción</label>
+                                <textarea class="form-control" id="de_mcpcpa" name="de_mcpcpa" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-sm" id="btn_de_add">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--
+    Modal nueva desviación productividad
+-->
+<div class="modal fade" id="modalAddDp" tabindex="-1" role="dialog" aria-labelledby="modalAddDpLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form name="formDp" class="needs-validation3" novalidate id="formDp">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalAddDpLabel">Desviación Productividad</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="dp_mde" class="small" id="dp_mde_label">Motivo Desviación al estándar MO</label>
+                                <textarea class="form-control" id="dp_mde" name="dp_mde" rows="3" required></textarea>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="dp_ppa" class="small" id="dp_ppa_label">Propuesta Plan de Acción</label>
+                                <textarea class="form-control" id="dp_ppa" name="dp_ppa" rows="3" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-sm" id="btn_dp_add">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--
+    Modal Confirm
+-->
+<div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog" aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal_confirm_dialog_label">
+                    OEE
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="modal_confirm_dialog_body"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+
+    var estandares =  @Html.Raw(@ViewBag.EstandaresRegistrados);
+    
+
+    console.log(estandares);
+
+    var datePickerId = document.getElementById('dt_f');
+    var datePickerId2 = document.getElementById('de_mcpc');
+    
+    var fechaActual = new Date();
+    var fechaActualMenosDos = (fechaActual.getDate() - 3);
+
+    datePickerId.min = new Date(fechaActual.getFullYear(), fechaActual.getMonth(), fechaActualMenosDos).toISOString().split("T")[0];
+    datePickerId.max = new Date().toISOString().split("T")[0];
+
+    datePickerId2.min = new Date(fechaActual.getFullYear(), fechaActual.getMonth(), fechaActualMenosDos).toISOString().split("T")[0];
+
+
+    document.addEventListener("DOMContentLoaded", (even) => {
+
+        // Datos de Turno
+        const dt_su = $("#dt_su");
+        const dt_f = $("#dt_f");
+        const dt_ht = $("#dt_ht");
+        const dt_se = $("input[name='dt_se']");
+        var estandar;
+        const dt_t = $("#dt_t");
+        // Productividad
+        const p_npdt = $("#p_npdt");
+        const p_npo = $("#p_npo");
+        const p_e = $("#p_e");
+        const p_op = $("#p_op");
+        const p_cp = $("#p_cp");
+        // Disponibilidad
+        const d_tdt = $("#d_tdt");
+        const d_tpp = $("#d_tpp");
+        const d_tpnp = $("#d_tpnp");
+        const d_tlsp = $("#d_tlsp");
+        const d_to = $("#d_to");
+        const d_td = $("#d_td");
+        // Eficiencia
+        const e_tc = $("#e_tc");
+        const e_ue = $("#e_ue");
+        const e_e = $("#e_e");
+        // Calidad
+        const c_pd = $("#c_pd");
+        const c_c = $("#c_c");
+        const c_boeel = $("#c_boeel");
+        const c_bd = $("#c_bd");
+        const c_be = $("#c_be");
+        const c_bc = $("#c_bc");
+        const c_boee = $("#c_boee");
+        const c_bp = $("#c_bp");
+        // Desviación de eficiencia
+        const de_btn_add = $("#btn_de_add");
+        var des = [];
+
+        const de_inicio = $("#de_in");
+        const de_termino = $("#de_te");
+        const de_tiempo = $("#de_ti");
+
+        const de_motivo = $("#de_mo");
+
+        const de_acb = $("input[name='de_acb']");
+
+        de_inicio.on("change keyup", () => {
+            calculaTiempoMinutos();
+        });
+        de_termino.on("change keyup", () => {
+            calculaTiempoMinutos();
+        });
+
+        calculaTiempoMinutos = () => {
+
+            if (de_inicio.val() && de_termino.val()) {
+
+                start = de_inicio.val().split(":");
+                end = de_termino.val().split(":");
+
+                var startDate = new Date(0, 0, 0, start[0], start[1], 0);
+                var endDate = new Date(0, 0, 0, end[0], end[1], 0);
+                var diff = endDate.getTime() - startDate.getTime();
+                var hours = Math.floor(diff / 1000 / 60 / 60);
+                diff -= hours * 1000 * 60 * 60;
+                var minutes = Math.floor(diff / 1000 / 60);
+
+                if (hours < 0) {
+                    hours = hours + 24;
+                }
+
+                if (hours) {
+                    hours = (hours * 60);
+                }
+
+                const tiempo_x = (hours + minutes);
+
+                de_tiempo.val(tiempo_x);
+            }
+
+        }
+
+
+        $(document).on("change keyup", () => {
+            try {
+
+                estandar = estandares.filter(element => element.seccion.value == $("input[name='dt_se']:checked").val() && element.turno.value == $("input[name='dt_t']:checked").val())[0];
+
+                if (estandar == undefined) {
+                    // no hay selección de estándar
+
+                } else {
+
+                    //$("#c_booel_label").html(`OEE 2 ${estandar.seccion.value}`);
+                    $("#linea_seleccionada_img>.card-header").html(`${estandar.seccion.value}`);
+                    $("#linea_seleccionada_img>.card-body>.row>.col-12>img").attr("src", `/img/${estandar.seccion.key}.png`);
+
+
+                    p_npo.val(estandar.moa.total);
+                    e_tc.val(Number(estandar.vl.matriz.filter(element => element.key === "tc").map(element => element.value)[0]).toFixed(3));
+                    d_tpp.val(Number(estandar.pp.total));
+                    p_e.val(e_ue.val() / p_npdt.val() ? Math.round(e_ue.val() / p_npdt.val()) : 0);
+                    d_tdt.val(Math.round(dt_ht.val() * 60) - d_tpp.val());
+                    p_op.val(Math.round((d_tdt.val() / e_tc.val()) / p_npo.val()));
+                    p_cp.val(Math.round((p_e.val() / p_op.val()) * 100));
+                    d_to.val(Math.round(d_tdt.val() - d_tpnp.val() - d_tlsp.val()));
+                    d_td.val(Math.round((d_to.val() / (d_tdt.val()-d_tlsp.val())) * 100));
+                    e_e.val(Math.round(((e_tc.val() * e_ue.val()) / d_to.val()) * 100));
+                    c_c.val((((e_ue.val() - c_pd.val()) / e_ue.val()) * 100) ? Math.round(((e_ue.val() - c_pd.val()) / e_ue.val()) * 100) : 0);
+                    c_boeel.val(dt_f.val());
+                    c_bd.val(d_td.val());
+                    c_be.val(e_e.val());
+                    c_bc.val(c_c.val());
+                    c_boee.val(Math.round(((c_bd.val() * c_be.val() * c_bc.val()) / 100) / 100));
+                    c_bp.val(p_cp.val());
+
+                }
+            } catch (e) {
+                console.log("excepción", e);
+            }
+        })
+    });
+
+</script>
+
+<script>
+
+
+    function confirmModal(message, callback) {
+        var confirmIndex = true;
+        $('#modal_confirm_dialog_body').html(message);
+        $('#modal_confirm_dialog').modal('show');
+        $('#confirm_cancel').on("click", function () {
+            if (confirmIndex) {
+                callback(false);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+        $('#confirm_ok').on("click", function () {
+            if (confirmIndex) {
+                callback(true);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+    }
+
+
+    (function () {
+        'use strict';
+        window.addEventListener('load', function () {
+
+            var obj = {
+                dt: [], p: [], d: [], e: [], c: [], de: { matriz: [] }, dp: { matriz: [] }, estandar: {}
+            };
+
+            // formulario oee
+            var forms = document.getElementsByClassName('needs-validation');
+            var validation = Array.prototype.filter.call(forms, function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (form.checkValidity() === false) {
+                        $(`<div class="col-12 pt-3"><div class="alert alert-warning alert-dismissible fade show" role="alert">
+                              <strong>Es necesario registrar algunos datos</strong>
+                          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div></div>`).appendTo($('#formOee>.row'));
+                        form.classList.add('was-validated');
+                    } else {
+
+
+                        // confirmar
+                        confirmModal("Está seguro/a que desea guardar la OEE ?", function (confirm) {
+
+                            if (confirm) {
+
+                                try {
+
+                                    const formS = document.formOee;
+                                    const formSerialize = $(formS).serializeArray();
+                                    formSerialize.map((element, i) => {
+                                        var t = element.name.split("_");
+                                        obj[t[0]].push({ key: t[1], description: $(`#${t[0]}_${t[1]}_label`).html(), value: element.value });
+                                    })
+                                    obj.dt = {
+                                        matriz: obj.dt,
+                                        description: $("#dt_description").html()
+                                    }
+                                    obj.p = {
+                                        matriz: obj.p,
+                                        description: $("#p_description").html()
+                                    }
+                                    obj.d = {
+                                        matriz: obj.d,
+                                        description: $("#d_description").html()
+                                    }
+                                    obj.e = {
+                                        matriz: obj.e,
+                                        description: $("#e_description").html()
+                                    }
+                                    obj.c = {
+                                        matriz: obj.c,
+                                        description: $("#c_description").html()
+                                    }
+                                    obj.de.description = $("#de_card>.card-header").html();
+                                    obj.dp.description = $("#dp_card>.card-header").html();
+
+                                    obj.estandar = estandares.filter(element => element.seccion.value == $("input[name='dt_se']:checked").val() && element.turno.value == $("input[name='dt_t']:checked").val())[0];
+
+
+                                    $.ajax({
+                                        url: "/ffd23b3c-5edb-4df3-917e-893a31d2e7f3",
+                                        type: "POST",
+                                        dataType: "json",
+                                        data: { jsonOee: JSON.stringify(obj) },
+                                        success: function (resp) {
+
+                                            if (resp.estado == "ok") {
+                                                formS.reset();
+                                                obj = { dt: [], p: [], d: [], e: [], c: [], de: { matriz: [] }, dp: { matriz: [] }, estandar: {} };
+                                                $("table>tbody").html("");
+                                                $(`<div class="col-12 pt-3"><div class="alert alert-success alert-dismissible fade show" role="alert">
+                                                    <strong>${resp.msg}</strong>
+                                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                   </div></div>`).appendTo($('#formOee>.row'));
+                                            } else {
+                                                $(`<div class="col-12 pt-3"><div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                                    <strong>${resp.msg}</strong>
+                                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                   </div></div>`).appendTo($('#formOee>.row'));
+                                            }
+                                        },
+                                        error: function (jqXHR, textStatus, errorThrown) {
+                                            alert('Error - ' + errorThrown);
+                                        }
+                                    });
+                                } catch (e) {
+                                    console.log("excepción", e);
+                                }
+                            }
+                        });
+                    }
+                    event.preventDefault();
+                    event.stopPropagation();
+                }, false);
+            });
+
+            // formulario de_ desviación eficiente
+            var forms2 = document.getElementsByClassName('needs-validation2');
+            var validationDE = Array.prototype.filter.call(forms2, function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (form.checkValidity() === false) {
+                        $(`<div class="alert alert-warning alert-dismissible fade show" role="alert">
+                          <strong>Debe registrar algunos campos</strong>
+                          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>`).appendTo($('#modalAddDe>.modal-dialog>.modal-content'));
+                        form.classList.add('was-validated');
+                    } else {
+
+                        // confirmar
+                        confirmModal("Está seguro/a que desea guardar la Desviación Eficiente OEE ?", function (confirm) {
+
+                            if (confirm) {
+
+                                try {
+
+                                    const formS = document.formDe;
+                                    const formSerialize = $(formS).serializeArray();
+                                    var obj2 = { de: [] };
+
+                                    formSerialize.map((element, i) => {
+                                        var t = element.name.split("_");
+                                        obj2[t[0]].push({ key: t[1], description: $(`#${t[0]}_${t[1]}_label`).html(), value: element.value });
+                                    })
+                                    obj.de.description = $("#de_card>.card-header").html();
+                                    obj.de.matriz.push(obj2.de);
+                                    var sumaTiempos = 0;
+                                    obj.de.matriz.map(elementt => {
+                                        const afecta = (elementt.filter(x => x.key == 'acb').map(x => x.value)[0]);
+                                        if (afecta == 'si') {
+                                            sumaTiempos += Number(elementt.filter(x => x.key == "ti").map(x => x.value)[0]);
+                                        }
+                                    });
+                                    $("#d_tpnp").val(sumaTiempos);
+                                    $("#de_card>.card-body>.table-responsive>.table>tbody").html("");
+
+                                    var contador = 0;
+
+                                    obj.de.matriz.map(de => {
+                                        var html_de = "";
+                                        var tiempo = de.filter(x => x.key == "ti").map(x => x.value)[0];
+                                        var tiempop = de.filter(x => x.key == "tip")[0];
+                                        const afecta = (de.filter(x => x.key == 'acb').map(x => x.value)[0]);
+                                        tiempop.value = (sumaTiempos > 0 && afecta == "si") ? ((Number(tiempo) / sumaTiempos) * 100).toFixed(0) + "%" : "0 %";
+                                        de.map(z => {
+                                            html_de += `<td class="small">${z.value}</td>`;
+                                        })
+                                        $(`<tr><td class="small">${(contador + 1)}</td>${html_de}</tr>`).appendTo($("#de_card>.card-body>.table-responsive>.table>tbody"));
+                                        contador++;
+                                    });
+
+                                    formS.reset();
+
+                                    $("#d_tpnp").trigger("change");
+                                    $('#modalAddDe').modal('hide');
+
+                                    $(`<div class="alert alert-success alert-dismissible fade show" role="alert">
+                                      <strong>Desviación eficiencia registrada</strong>
+                                      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                      </button>
+                                    </div>`).appendTo($('#de_card'));
+
+                                } catch (e) {
+                                    console.log("excep", e);
+                                }
+                            } else {
+                                $('#modalAddDe').modal('hide');
+                            }
+                        });
+                    }
+                    event.preventDefault();
+                    event.stopPropagation();
+                }, false);
+            });
+
+
+            // formulario dp_ desviación productividad
+            var forms3 = document.getElementsByClassName('needs-validation3');
+            var validationDE = Array.prototype.filter.call(forms3, function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (form.checkValidity() === false) {
+                        $(`<div class="alert alert-warning alert-dismissible fade show" role="alert">
+                          <strong> Debe registrar algunos campos
+                          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>`).appendTo($('#modalAddDp>.modal-dialog>.modal-content'));
+                        form.classList.add('was-validated');
+                    } else {
+
+                        // confirmar
+                        confirmModal("Está seguro/a que desea guardar la desviación productividad ?", function (confirm) {
+                            if (confirm) {
+                                try {
+
+                                    const formSerialize = $(form).serializeArray();
+
+                                    var obj2 = { dp: [] };
+
+                                    formSerialize.map((element, i) => {
+                                        var t = element.name.split("_");
+                                        if (element.value.length > 0) {
+                                            obj2[t[0]].push({ key: t[1], description: $(`#${t[0]}_${t[1]}_label`).html(), value: element.value });
+                                        }
+                                    })
+
+                                    obj.dp.description = $("#dp_card>.card-header").html();
+                                    if (obj2.dp.length > 0) {
+                                        obj.dp.matriz.push(obj2.dp);
+                                    }
+
+                                    $("#dp_card>.card-body>.table-responsive>.table>tbody").html("");
+
+                                    var contador = 0;
+
+                                    obj.dp.matriz.map(de => {
+                                        var html_dp = "";
+                                        de.map(z => {
+                                            html_dp += `<td class="small">${z.value}</td>`;
+                                        })
+                                        $(`<tr><td>${(contador + 1)}</td>${html_dp}</tr>`).appendTo($("#dp_card>.card-body>.table-responsive>.table>tbody"));
+                                        contador++;
+                                    });
+
+                                    form.reset();
+
+                                    $('#modalAddDp').modal('hide');
+
+                                    if (obj2.dp.length > 0) {
+                                        $(`<div class="alert alert-success alert-dismissible fade show" role="alert">
+                                        <strong> Desviación Productividad registrada.
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>`).appendTo($('#dp_card'));
+                                    }
+
+                                } catch (e) {
+                                    console.log("excep", e);
+                                }
+                            } else {
+                                $('#modalAddDp').modal('hide');
+                            }
+                        });
+                    }
+                    event.preventDefault();
+                    event.stopPropagation();
+                }, false);
+            });
+
+
+        }, false);
+    })();
+
+</script>
+
+<script>
+
+    (function () {
+        'use strict';
+        window.addEventListener('load', function () {
+
+            let items = document.querySelectorAll('.container');
+            items[0].classList.remove('container');
+            items[0].classList.add('container-fluid');
+            items[1].classList.remove('container');
+            items[1].classList.add('container-fluid');
+
+            $('[data-toggle="tooltip"]').tooltip();
+
+        });
+    })();
+</script>

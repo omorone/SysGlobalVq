@@ -1,0 +1,105 @@
+﻿@using System.Globalization
+@using static WebApplicationPlanta.Models.SystemSubasTicModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+  CultureInfo chile = new CultureInfo("es-CL");
+
+}
+<style>
+  #offcanvasRight02 {
+    min-height: 80vh;
+  }
+</style>
+
+<div class="card">
+  <div class="card-body">
+    <div class="row">
+      <div class="col">
+        <nav aria-label="breadcrumb"></nav>
+        <ol class="breadcrumb"></ol>
+        <div class="row">
+          <div class="col">
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="SystemSubasTicAdmin" asp-action="Index">ADMINISTRADOR DE SUBASTAS</a></li>
+                <li class="breadcrumb-item active" aria-current="page">PRODUCTOS OFERTADOS</li>
+
+              </ol>
+            </nav>
+          </div>
+          <div class="col text-end">
+           
+          </div>
+        </div>
+
+
+        <table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+          <thead>
+            <tr>
+
+              <th>Nombre</th>
+              <th>Descripción</th>
+              <th>Precio</th>
+              <th>Usuario</th>
+              <th>Ofertado</th>
+              <th>Imágenes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+
+            @{
+              foreach (ProductWithAll p in ViewBag.Products)
+              {
+
+                var lastOffer = p.Auction
+                .OrderByDescending(x => x.TimeStamp)
+                .FirstOrDefault();
+
+                var imagen = p.Images.FirstOrDefault()?.ProductImageName ?? "No image available";
+
+                <tr>
+                  <td>@(p.Product.ProductName)</td>
+                  <td>@(p.Product.ProductDescription)</td>
+                  <td>@(p.Product.ProductPrice.ToString("C0", chile))</td>
+                  <td>@(lastOffer.UserName)</td>
+                  <td>@(lastOffer.Amount.ToString("C0", chile))</td>
+                  <td>
+                    <img src="img/subastic/@(imagen)" alt="@(p.Product.ProductName)" width="32" />
+                  </td>
+                  <td>
+                    <a asp-controller="SystemSubasTic" asp-action="SystemSubasTicProductDetail"
+                      asp-route-ProductUuid="@(p.Product.ProductUuid)" class="btn btn-outline-primary">Ver <i
+                        class="fa-regular fa-eye"></i></a>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+
+      </div>
+    </div>
+
+    <script>
+
+      (function () {
+        'use strict';
+        window.addEventListener('load', function () {
+
+          let items = document.querySelectorAll('.container');
+          items[0].classList.remove('container');
+          items[0].classList.add('container-fluid');
+          items[1].classList.remove('container');
+          items[1].classList.add('container-fluid');
+
+          var table = new DataTable('#myTable', {
+            language: {
+              url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+            },
+          });
+        });
+
+      })();
+
+    </script>

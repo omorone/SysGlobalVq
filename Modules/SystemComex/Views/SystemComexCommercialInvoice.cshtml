@@ -1,0 +1,434 @@
+﻿@using System.Globalization;
+@using static WebApplicationPlanta.Models.SystemComexComercialInvoiceModel
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    SystemComexComercialInvoiceUpdateDto invoiceData = ViewBag.InvoiceDataUpdate;
+    int invoiceCount = ViewBag.InvoiceCount;
+}
+<style>
+    .cajas-texto {
+        border-radius: 4px;
+        margin: 10px;
+        overflow: hidden;
+        resize: none;
+    }
+</style>
+<div class="card">
+    <div class="card-body">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active" aria-current="page">COMMERCIAL INVOICE</li>
+            </ol>
+        </nav>
+        <div class="row">
+            <div class="col-12">
+                <div class="input-group mb-3 input-group-sm">
+                    <span class="input-group-text">INVOICE</span>
+                    <input
+                    type="text" 
+                    class="form-control" 
+                    placeholder="Ingresar Invoice" 
+                    aria-label=""
+                    id="inpInvoice"
+                    value="@ViewBag.Invoice"
+                    >
+                    <button class="btn btn-outline-primary"" type="button" onclick="searchInvoice();" >Buscar</button>
+                    @if (invoiceCount >0){
+                        <button class="btn btn-outline-primary" type="button" onclick="exportInvoice();"  >Exportar </button>
+                    }
+                    <!--<a class="btn btn-outline-primary"  asp-controller="SystemComex" asp-action="SystemComexCommercialMultiInvoice">Multi Invoice</a> -->
+                    <a class="btn btn-outline-primary" 
+                    href="@Url.Action("SystemComexCommercialMultiInvoice", "SystemComex")">Multi Invoice</a>    
+                </div>
+            </div>
+        </div>
+
+        @if(@ViewBag.Invoice != null && invoiceCount > 0 ){
+        <div>
+            <form name="formInvoice" class="needs-validation" novalidate id="formInvoice">
+
+                <div class="row">
+                    <div class="col-12 col-lg-6 pb-3">
+                        <label for="invoice_number" class="small" id="invoice_number_label">Invoice</label>
+                        <div class="input-group input-group-sm">
+                            <input 
+                                type="text"
+                                class="form-control form-control-sm bg-light"
+                                id="invoice_number"
+                                name="invoice_number"
+                                aria-describedby="invoice_number_Help"
+                                value="@ViewBag.Invoice" 
+                                readonly>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6 pb-3">
+                        <label for="invoice_date" class="small" id="invoice_date_label">Date</label>
+                        <div class="input-group input-group-sm">
+                            <input 
+                                type="date"
+                                class="form-control form-control-sm"
+                                id="invoice_date"
+                                name="invoice_date"
+                                aria-describedby="invoice_date_Help"
+                                value="@invoiceData.InvoiceDateFrom.ToString("yyyy-MM-dd")" 
+                                required>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                                    <div class="row">
+                                        
+                                        <div class="col-12 col-lg-6">
+
+                                                    <div class="card mt-2">
+                                                    <div class="card-body">
+                                                    <h3 class="card-title">Importer</h3>
+                                                    <div class="row">
+
+                                                        <div class="col-12 pb-3">
+                                                            <label for="invoice_importername" class="small" id="invoice_importername_label">Importer</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="text"
+                                                                        class="form-control form-control-sm"
+                                                                        id="invoice_importername"
+                                                                        name="invoice_importername"
+                                                                        aria-describedby="invoice_importername_Help"
+                                                                        value="@invoiceData.ApplicantImporterName"
+                                                                        required>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-12 pb-3">
+                                                            <label for="invoice_importeraddress" class="small" id="invoice_importeraddress_label">Address</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="text"
+                                                                        class="form-control form-control-sm"
+                                                                        id="invoice_importeraddress"
+                                                                        name="invoice_importeraddress"
+                                                                        aria-describedby="invoice_importeraddress_Help"
+                                                                        value="@invoiceData.ApplicantImporterAddress"
+                                                                        required>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-12 pb-3">
+                                                            <label for="invoice_importerphone" class="small" id="invoice_importerphone_label">Phone</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="text"
+                                                                        class="form-control form-control-sm"
+                                                                        id="invoice_importerphone"
+                                                                        name="invoice_importerphone"
+                                                                        aria-describedby="invoice_importerphone_Help"
+                                                                        value="@invoiceData.ApplicantImporterPhone"
+                                                                        required>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-12 pb-3">
+                                                            <label for="invoice_importerfax" class="small" id="invoice_importerfax_label">Fax</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="text"
+                                                                        class="form-control form-control-sm"
+                                                                        id="invoice_importerfax"
+                                                                        name="invoice_importerfax"
+                                                                        aria-describedby="invoice_importerfax_Help"
+                                                                        value="@invoiceData.ApplicantImporterFax"
+                                                                        required>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-12 pb-3">
+                                                            <label for="invoice_importeremail" class="small" id="invoice_importeremail_label">Email</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="email"
+                                                                        class="form-control form-control-sm"
+                                                                        id="invoice_importeremail"
+                                                                        name="invoice_importeremail"
+                                                                        aria-describedby="invoice_importeremail_Help"
+                                                                        value="@invoiceData.ApplicantImporterEmail">
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div class="col-12 pb-3">
+                                                            <label 
+                                                                for="invoice_importerportofloading" 
+                                                                class="small"
+                                                                id="invoice_importerportofloading_label">Port of Loading</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="text"
+                                                                        class="form-control form-control-sm"
+                                                                        id="invoice_importerportofloading"
+                                                                        name="invoice_importerportofloading"
+                                                                        aria-describedby="invoice_importerportofloading_Help"
+                                                                        value="@invoiceData.PortOfLoading">
+                                                            </div>
+                                                        </div>                             
+                                                        
+                                                        <div class="col-12 pb-3">
+                                                            <label 
+                                                                for="invoice_importercontractnumber" 
+                                                                class="small"
+                                                                    id="invoice_importercontractnumber_label">Contract Number</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="text"
+                                                                        class="form-control form-control-sm"
+                                                                        id="invoice_importercontractnumber"
+                                                                        name="invoice_importercontractnumber"
+                                                                        aria-describedby="invoice_importercontractnumber_Help"
+                                                                        value="@invoiceData.ContractNumber">
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div class="col-12 pb-3">
+                                                            <label for="invoice_importerbillofladingairwaybill"
+                                                                    class="small"
+                                                                    id="invoice_importerbillofladingairwaybill_label">Bill of Lading / air WayBill</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="text"
+                                                                        class="form-control form-control-sm"
+                                                                        id="invoice_importerbillofladingairwaybill"
+                                                                        name="invoice_importerbillofladingairwaybill"
+                                                                        aria-describedby="invoice_importerbillofladingairwaybill_Help"
+                                                                        value="@invoiceData.BillOfLadingAirWayBill">
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div class="col-12 pb-3">
+                                                            <label for="invoice_importercontainernumber"
+                                                                    class="small"
+                                                                    id="invoice_importercontainernumber_label">Container Number</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="text"
+                                                                        class="form-control form-control-sm"
+                                                                        id="invoice_importercontainernumber"
+                                                                        name="invoice_importercontainernumber"
+                                                                        aria-describedby="invoice_importercontainernumber_Help"
+                                                                        value="@invoiceData.ContainerNumber">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    </div>
+                                                    </div>
+                                        </div>
+
+                                        <div class="col-12 col-lg-6">
+                                    <div class="card mt-2">
+                                                <div class="card-body">
+                                                <h3 class="card-title">Notify</h3>
+                                                <div class="row">
+
+                                                <div class="col-12 pb-3">
+                                                    <label for="invoice_notify" class="small" id="invoice_notify_label">Notify</label>
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="text"
+                                                                class="form-control form-control-sm"
+                                                                id="invoice_notify"
+                                                                name="invoice_notify"
+                                                                aria-describedby="invoice_notifyHelp"
+                                                                value="@invoiceData.NotifyName"
+                                                                required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 pb-3">
+                                                    <label for="invoice_notifyaddress" class="small" id="invoice_notifyaddress_label">Address</label>
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="text"
+                                                                class="form-control form-control-sm"
+                                                                id="invoice_notifyaddress"
+                                                                name="invoice_notifyaddress"
+                                                                aria-describedby="invoice_notifyaddress_Help"
+                                                                value="@invoiceData.NotifyAddress"
+                                                                required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 pb-3">
+                                                    <label for="invoice_notifyphone" class="small" id="invoice_notifyphone_label">Phone</label>
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="text"
+                                                                class="form-control form-control-sm"
+                                                                id="invoice_notifyphone"
+                                                                name="invoice_notifyphone"
+                                                                aria-describedby="invoice_notifyphone_Help"
+                                                                value="@invoiceData.NotifyPhone"
+                                                                required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 pb-3">
+                                                    <label for="invoice_notifyfax" class="small" id="invoice_notifyfax_label">Fax</label>
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="text"
+                                                                class="form-control form-control-sm"
+                                                                id="invoice_notifyfax"
+                                                                name="invoice_notifyfax"
+                                                                aria-describedby="invoice_notifyfax_Help"
+                                                                value="@invoiceData.NotifyFax"
+                                                                required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 pb-3">
+                                                    <label for="invoice_notifyemail" class="small" id="invoice_notifyemail_label">Email</label>
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="email"
+                                                                class="form-control form-control-sm"
+                                                                id="invoice_notifyemail"
+                                                                name="invoice_notifyemail"
+                                                                aria-describedby="invoice_notifyemail_Help"
+                                                                value="@invoiceData.NotifyEmail">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 pb-3">
+                                                    <label 
+                                                        for="invoice_notifyfortransportation" 
+                                                        class="small"
+                                                        id="invoice_notifyfortransportation_label">For Transportation to</label>
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="text"
+                                                                class="form-control form-control-sm"
+                                                                id="invoice_notifyfortransportation"
+                                                                name="invoice_notifyfortransportation"
+                                                                aria-describedby="invoice_notifyfortransportation_Help"
+                                                                value="@invoiceData.ForTransportation">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 pb-3">
+                                                    <label for="invoice_notifykindofprice"
+                                                            class="small"
+                                                                    id="invoice_notifykindofprice_label">Kind of Price</label>
+                                                    <div class="input-group input-group-sm">
+                                                    <input  type="text"
+                                                            class="form-control form-control-sm"
+                                                            id="invoice_notifykindofprice"
+                                                            name="invoice_notifykindofprice"
+                                                            aria-describedby="invoice_notifykindofprice_Help"
+                                                            value="@invoiceData.KindOfPrice">
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="col-12 pb-3">
+                                                            <label for="invoice_notifymnvueloshipflight"
+                                                            class="small"
+                                                                    id="invoice_notifymnvueloshipflight_label">MN Vuelo / Ship-Flight</label>
+                                                    <div class="input-group input-group-sm">
+                                                    <input  type="text"
+                                                            class="form-control form-control-sm"
+                                                                        id="invoice_notifymnvueloshipflight"
+                                                                        name="invoice_notifymnvueloshipflight"
+                                                                        aria-describedby="invoice_notifymnvueloshipflight_Help"
+                                                            value="@invoiceData.MnVueloShipFlight">
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="col-12 pb-3">
+                                                            <label for="invoice_notifyseal"
+                                                            class="small"
+                                                                    id="invoice_notifyseal_label">Seal</label>
+                                                    <div class="input-group input-group-sm">
+                                                    <input  type="text"
+                                                            class="form-control form-control-sm"
+                                                                        id="invoice_notifyseal"
+                                                                        name="invoice_notifyseal"
+                                                                        aria-describedby="invoice_notifyseal_Help"
+                                                            value="@invoiceData.Seal">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-12">
+
+                            <div class="card mt-2">
+                                        <div class="card-body">
+
+                                    <div class="row">
+                                            <div class="col-12 pb-3">
+                                                    <label for="invoice_observation" class="small" id="invoice_observation_label">Observaciones</label>
+                                                <div class="input-group input-group-sm">
+                                                    <textarea class="form-control form-control-sm cajas-texto" id="invoice_observation" name="invoice_observation" rows="3" >@invoiceData.Observations</textarea>
+                                                </div>
+                                            </div>
+
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div class="col-12 pb-3">
+                                                <label for="invoice_requerimientosinstructivos" class="small" id="invoice_requerimientosinstructivos_label">Requerimientos Instructivos</label>
+                                                <div class="input-group input-group-sm">
+                                                <textarea class="form-control form-control-sm cajas-texto" id="invoice_requerimientosinstructivos" name="invoice_requerimientosinstructivos" rows="3">@invoiceData.BoardingInstructions</textarea>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                        </div>
+                                    </div>
+                                
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-12 mt-4 text-end">
+                                    <button type="submit" class="btn btn-primary btn-sm" id="btnSubmit" disabled>Guardar</button>
+                                </div>
+                            </div>
+            </form>
+        </div>
+        }
+        </div>
+</div>
+
+
+
+
+<script type="text/javascript">
+
+   (function () {
+        'use strict';
+        window.addEventListener('load', function () {
+
+            let items = document.querySelectorAll('.container');
+            items[0].classList.remove('container');
+            items[0].classList.add('container-fluid');
+            items[1].classList.remove('container');
+            items[1].classList.add('container-fluid');
+        
+
+        })
+
+    })();
+     
+    function searchInvoice(){
+        location.href = `/46b8b285-417b-486a-9f95-1461194dee44/${document.getElementById('inpInvoice').value}`;
+    }
+    function exportInvoice(){
+        location.href = `/912b0038-ce42-4a11-aedd-82e483d486fa/${document.getElementById('inpInvoice').value}`;
+    }
+    
+
+</script>
+
+ <script>
+        let area = document.querySelectorAll(".cajas-texto")
+        
+        window.addEventListener("DOMContentLoaded", () => {
+          area.forEach((elemento) => {
+            elemento.style.height = `${elemento.scrollHeight}px`
+          })
+        })    
+</script>
+

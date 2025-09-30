@@ -1,0 +1,120 @@
+﻿@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+@using static WebApplicationPlanta.Models.SystemHcproModel;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+
+}
+<style>
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 70vh;
+	}
+
+	.breadcrumb {
+		background-color: transparent;
+	}
+</style>
+
+<div class="card">
+	<div class="card-body">
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+
+				<li class="breadcrumb-item"><a asp-controller="SystemHcpro" asp-action="Index">HCPRO</a></li>
+				<li class="breadcrumb-item active" aria-current="page">DENTRO DEL ÁREA DE PROCESO @ViewBag.GroupName
+				</li>
+			</ol>
+		</nav>
+
+
+
+
+		<table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+			<thead class="">
+				<tr>
+					@{
+
+						if (@ViewBag.Sf != null)
+						{
+
+							<th>RUN</th>
+							<th>NOMBRES</th>
+							<th>APELLIDOS</th>
+							<th>GRUPO</th>
+							<th>CARGO</th>
+							<th>SUPERVISOR</th>
+
+							<th>DESCRIPCIÓN DEL TURNO</th>
+							<th>ÚLTIMO DISPOSITIVO</th>
+							<th>ÚLTIMA MARCA</th>
+							<th>TIEMPO</th>
+							<th></th>
+						}
+					}
+				</tr>
+			</thead>
+			<tbody>
+				@{
+					var i = 1;
+					if (@ViewBag.Sf != null)
+					{
+						@foreach (VQSystemHcproProcessPlantOperatorsInsideProcessAreaToday item in @ViewBag.Sf)
+						{
+
+							<tr>
+								<td>@(item.OperatorIdentifier)</td>
+								<td>@(item.OperatorName)</td>
+								<td>@(item.OperatorLastName)</td>
+								<td>@(item.OperatorGroupDescription)</td>
+								<td>@(item.OperatorPositionDescription)</td>
+								<td>@(item.OperatorSupervisor)</td>
+
+								<td>@(item.OperatorShiftDescription)</td>
+								<td>@(item.OperatorLastOutDeviceName)</td>
+								<td>@(item.OperatorLastOutDate.ToString("dd-MM-yyyy HH:mm:ss"))</td>
+								<td class="text-end">@(item.OperatorTimeInside)</td>
+								<td>
+									<a asp-controller="SystemHcpro"
+										asp-action="HcproAdminMonitorProcessPlantOperatorPunchsTodayWithTime"
+										asp-route-id="@(item.OperatorIdentifier)" target="_blank">
+										<i class="fa-regular fa-clock"></i>
+									</a>
+								</td>
+							</tr>
+							i++;
+						}
+					}
+				}
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<script>
+
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+
+			var table = new DataTable('#myTable', {
+				language: {
+					url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+				},
+			});
+		});
+
+	})();
+
+</script>

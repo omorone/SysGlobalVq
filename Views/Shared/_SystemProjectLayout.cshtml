@@ -1,0 +1,63 @@
+﻿@{
+    SystemAdminUserADModel user = ViewData["User"] as SystemAdminUserADModel;
+    ViewData["AppTitle"] = "SysGlobal ULTIMATE";
+    ViewData["AppVersion"] = "20221228";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light pt-5">
+
+    <header class="mb-5">
+        <nav class="navbar navbar-light bg-white border-bottom box-shadow mb-5 fixed-top">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Main" asp-action="Index"><img src="/img/logo.jpg" width="100" /></a>
+                <!--
+                        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                            aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    
+                        <div class="navbar-collapse collapse d-sm-inline-flex flex-sm-row-reverse">
+                        <ul class="navbar-nav flex-grow-1">
+                            
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Secundaria" asp-action="estandar">Estándar</a>
+                            </li>
+                               <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Secundaria" asp-action="oee">OEE</a>
+                            </li>
+                        </ul>
+                    </div>
+                    -->
+           
+                @if (user?.FullName?.Length > 0){
+                    <span class="navbar-text small">@(user?.FullName)  <a asp-controller="SystemAdminUserADAuth" asp-action="Auth" > <i class="fa-solid fa-power-off text-primary ml-3"></i></a></span>        
+                }
+                 </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container small">
+            &copy; 2022 - @ViewData["AppTitle"] - v@(ViewData["AppVersion"]) - project layout
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

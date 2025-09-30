@@ -1,0 +1,181 @@
+﻿
+<style>
+
+	.t01 {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 70vh;
+	}
+
+
+
+	.breadcrumb {
+		background-color: transparent;
+	}
+</style>
+
+
+
+<div class="card">
+	<div class="card-body">
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a asp-controller="SystemOee" asp-action="Index">OEE</a></li>
+				<li class="breadcrumb-item active" aria-current="page">PRIMARIA</li>
+				<li class="breadcrumb-item active" aria-current="page">ESTÁNDAR</li>
+			</ol>
+		</nav>
+
+
+		@{
+			if (@ViewBag.EstandaresRegistrados != null)
+			{
+
+				<div class="row">
+					<div class="col-10">
+						<input class="form-control " id="myInput" type="text" placeholder="Buscar.." />
+					</div>
+					<div class="col-2">
+						<button onclick="exportToXLSX()" class="btn btn-outline-primary btn-block"><i class="fa-solid fa-file-excel"></i> Descargar</button>
+					</div>
+				</div>
+
+
+				<table class="table table-bordered table-sm  mt-3 t01" id="table1">
+					<thead>
+						@{
+							var contador1 = 0;
+							foreach (var estandar in @ViewBag.EstandaresRegistrados)
+							{
+								if (contador1 == 0)
+								{
+									<tr>
+										<th class="small " rowspan="2">Sección</th>
+										<th class="small " rowspan="2">Turno</th>
+										<th class="small" colspan="@(estandar.vl.matriz.Count)">@(estandar.vl.description)</th>
+										<th class="small" colspan="@(estandar.pp.matriz.Count)">@(estandar.pp.description)</th>
+										<th class="small" colspan="@(estandar.rol.matriz.Count)">@(estandar.rol.description)</th>
+										<th class="small" colspan="@(estandar.moa.matriz.Count)">@(estandar.moa.description)</th>
+									</tr>
+								}
+								contador1++;
+							}
+						}
+						@{
+							var contador = 0;
+							foreach (var estandar in @ViewBag.EstandaresRegistrados)
+							{
+								if (contador == 0)
+								{
+									<tr>
+
+										@foreach (var vl in estandar.vl.matriz)
+										{
+											<th class="small">@(vl.description)</th>
+										}
+										@foreach (var pp in estandar.pp.matriz)
+										{
+											<th class="small">@(pp.description)</th>
+										}
+										@foreach (var rol in estandar.rol.matriz)
+										{
+											<th class="small">@(rol.description)</th>
+										}
+										@foreach (var moa in estandar.moa.matriz)
+										{
+											<th class="small">@(moa.description)</th>
+										}
+									</tr>
+								}
+								contador++;
+							}
+						}
+
+					</thead>
+					<tbody id="myTable">
+
+						@foreach (var estandar in @ViewBag.EstandaresRegistrados)
+						{
+
+							<tr>
+								<td class="small">@(estandar.seccion.value)</td>
+								<td class="small">@(estandar.turno.value)</td>
+								@foreach (var vl in estandar.vl.matriz)
+								{
+									<td class="small">
+										@(vl.value)
+									</td>
+								}
+								@foreach (var pp in estandar.pp.matriz)
+								{
+									<td class="small">
+										@(pp.value)
+									</td>
+								}
+								@foreach (var rol in estandar.rol.matriz)
+								{
+									<td class="small">
+										@(rol.value)
+									</td>
+								}
+								@foreach (var moa in estandar.moa.matriz)
+								{
+									<td class="small">
+										@(moa.value)
+									</td>
+								}
+							</tr>
+						}
+					</tbody>
+
+				</table>
+
+			}
+		}
+	</div>
+</div>
+
+
+<script>
+
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+
+
+
+			$('[data-toggle="tooltip"]').tooltip()
+
+			$("#myInput").on("keyup", function () {
+				var value = $(this).val().toLowerCase();
+				$("#myTable tr").filter(function () {
+					$(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+				});
+			});
+
+
+
+
+
+		});
+	})();
+
+	function exportToXLSX() {
+		TableToExcel.convert(document.getElementById("table1"), {
+			name: "planta-primaria-estándar.xlsx",
+			sheet: {
+				name: "Sheet"
+			}
+		});
+		return false;
+	}
+
+
+</script>

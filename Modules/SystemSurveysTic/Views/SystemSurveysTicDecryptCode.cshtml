@@ -1,0 +1,252 @@
+﻿@using WebApplicationPlanta.Models
+@using static WebApplicationPlanta.Models.SystemSurveysTicModel
+
+<style>
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+        min-height: 70vh;
+    }
+
+    .breadcrumb {
+        background-color: transparent;
+    }
+</style>
+
+
+<div class="card">
+    <div class="card-body">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active" aria-current="page">ENCUESTAS TIC</li>
+            </ol>
+        </nav>
+        <div class="row">
+            <div class="col-lg-12">
+
+                @if (@ViewBag.ListaDeTicketPendientes.Count > 0)
+                {
+                    <form name="formSurveys" class="needs-validation" novalidate id="formSurveys">
+                        <table class="table table-striped table-bordered table-hover tableFixHead ">
+                            <thead>
+                                <tr>
+                                    <th scope="col"></th>
+                                    <th scope="col">Calidad de la solución entregada</th>
+                                    <th scope="col">Tiempo empleado para darle solución a su solicitud</th>
+                                    <th scope="col">Comentario (opcional)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (VQtbSystemSurveyTicTicket ticket in @ViewBag.ListaDeTicketPendientes)
+                                {
+                                    <tr id="ticket_@(ticket)">
+                                        <td>
+                                            <ul class="list-group">
+                                                <li class="list-group-item"><b>Ticket:</b> @(ticket.TicketId) </li>
+                                                <li class="list-group-item"><b>Asunto:</b> @(ticket.TicketTitle)</li>
+                                                <li class="list-group-item"><b>Resolutor:</b> @(ticket.TicketOwnerFullName)</li>
+                                                <li class="list-group-item"><b>Criticidad:</b> @(ticket.TicketPriorityName)</li>
+                                                <li class="list-group-item"><span class="badge text-bg-success">@(ticket.TicketCategoryName)</span></li>
+                                            </ul>
+                                        </td>
+                                        <td>
+                                            @foreach (SurveysTicDimensionsModel dimension in @ViewBag._dimensiones)
+                                            {
+                                                <div class="form-check form-switch mb-3">
+                                                    <input type="radio" id="calidad_@(dimension.Key)_@(ticket.TicketId)"
+                                                        name="@(ticket.TicketId)_calidad" value="@(dimension.Key)"
+                                                        class="form-check-input" required>
+                                                    <label class="custom-control-label"
+                                                        for="calidad_@(dimension.Key)_@(ticket.TicketId)">@dimension.Description</label>
+                                                </div>
+                                            }
+                                        </td>
+                                        <td>
+                                            @foreach (SurveysTicDimensionsModel dimension in @ViewBag._dimensiones)
+                                            {
+                                                <div class="form-check form-switch mb-3">
+                                                    <input type="radio" id="tiempo_@(dimension.Key)_@(ticket.TicketId)"
+                                                        name="@(ticket.TicketId)_tiempo" value="@(dimension.Key)"
+                                                        class="form-check-input" required>
+                                                    <label class="custom-control-label"
+                                                        for="tiempo_@(dimension.Key)_@(ticket.TicketId)">@dimension.Description</label>
+                                                </div>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="">
+                                                <textarea 
+                                                    class="form-control"
+                                                    rows="8"
+                                                    name="@(ticket.TicketId)_comentario"
+                                                    maxlength="100"></textarea>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary btn-sm" id="btnSubmit">Guardar</button>
+                        </div>
+                    </form>
+
+                    <!-- Modal -->
+                    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel"
+                        aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="myModalLabel">Encuestas</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <p id="myModalMensaje"></p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-primary" data-dismiss="modal">Cerrar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Modal Confirm-->
+                    <div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog"
+                        aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modal_confirm_dialog_label">
+                                        Encuestas
+                                    </h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <p id="modal_confirm_dialog_body"></p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal"
+                                        id="confirm_cancel">NO</button>
+                                    <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal"
+                                        id="confirm_ok">SI</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card box-shadow" id="card_mensaje_final" style="display:none;">
+                        <div class="card-body">
+                            <p id="mensaje_final"></p>
+                        </div>
+                    </div>
+                    <script>
+
+                        function confirmModal(message, callback) {
+                            var confirmIndex = true;
+                            $('#modal_confirm_dialog_body').html(message);
+                            $('#modal_confirm_dialog').modal('show');
+                            $('#confirm_cancel').on("click", function () {
+                                if (confirmIndex) {
+                                    callback(false);
+                                    $('#modal_confirm_dialog').modal('hide');
+                                    confirmIndex = false;
+                                }
+                            });
+                            $('#confirm_ok').on("click", function () {
+                                if (confirmIndex) {
+                                    callback(true);
+                                    $('#modal_confirm_dialog').modal('hide');
+                                    confirmIndex = false;
+                                }
+                            });
+                        }
+
+
+                        (function () {
+                            'use strict';
+                            window.addEventListener('load', function () {
+                                var forms = document.getElementsByClassName('needs-validation');
+                                var validation = Array.prototype.filter.call(forms, function (form) {
+                                    form.addEventListener('submit', function (event) {
+                                        if (form.checkValidity() === false) {
+                                            $("#myModalMensaje").html("Ingrese los datos pendiente por responder.")
+                                            $('#myModal').modal({
+                                                keyboard: false
+                                            })
+                                            form.classList.add('was-validated');
+                                        } else {
+                                            form.classList.add('was-validated');
+                                            const formS = document.formSurveys;
+                                            const dataZ = $(formS).serializeArray();
+                                            var obj = [];
+                                            dataZ.forEach(element => {
+                                                var t = element.name.split("_");
+                                                if (t[1] == "calidad") {
+                                                    obj[t[0]] = { ...obj[t[0]], ... { ticket: t[0], calidad: element.value } };
+                                                }
+                                                if (t[1] == "tiempo") {
+                                                    obj[t[0]] = { ...obj[t[0]], ... { ticket: t[0], tiempo: element.value } };
+                                                }
+                                                if (t[1] == "comentario") {
+                                                    obj[t[0]] = { ...obj[t[0]], ... { ticket: t[0], comentario: element.value.length == 0 ? 'n/a' : element.value.trim() } };
+                                                }
+                                            })
+
+                                            confirmModal("Está seguro/a que desea guardar ?", function (confirm) {
+                                                if (confirm) {
+
+                                                    const respuestas = obj.filter((x, i) => x);
+
+                                                    // console.log(respuestas);
+
+
+                                                    // obj.forEach((el, i) => {
+                                                    $.ajax({
+                                                        url: "/6964ed39-ddb2-4ebb-8c38-be2734fbd5ba",
+                                                        type: "POST",
+                                                        dataType: "json",
+                                                        data: { jsonSurvey: JSON.stringify(respuestas) },
+                                                        success: function (resp) {
+                                                            // console.log(resp);
+                                                            // $("#ticket_" + resp).remove();
+                                                        },
+                                                        error: function (jqXHR, textStatus, errorThrown) {
+                                                            alert('Error - ' + errorThrown);
+                                                        }
+                                                    })
+                                                    //if (i === obj.length - 1) {
+                                                    $("#formSurveys").remove();
+                                                    $("#mensaje_final").html("Gracias por completar su(s) encuesta(s).");
+                                                    $("#card_mensaje_final").css("display", "block");
+                                                    //}
+                                                    //});
+
+                                                }
+                                            });
+                                        }
+                                        event.preventDefault();
+                                        event.stopPropagation();
+                                    }, false);
+                                });
+                            }, false);
+                        })();
+                    </script>
+                }
+                else
+                {
+                    <div class="card box-shadow">
+                        <div class="card-body">
+                            <p>No encontramos encuestas pendientes </p>
+                        </div>
+                    </div>
+                }
+
+
+
+            </div>
+        </div>
+    </div>

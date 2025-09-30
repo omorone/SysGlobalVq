@@ -1,0 +1,671 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<div class="card">
+    <div class="card-body">
+
+            <a 
+            asp-controller="SystemMtp"
+            asp-action="SystemMtpResponsiblesCecosList"
+            class="btn btn-primary btn-sm">
+				RESPONSABLES DE CECOS
+            </a>
+            <a 
+            asp-controller="SystemMtp"
+            asp-action="SystemMtpResponsiblesAccountList"
+            class="btn btn-primary btn-sm">
+				 RESPONSABLES DE CUENTAS
+            </a>
+            <a 
+            asp-controller="SystemMtp"
+            asp-action="SystemMtpAccountList"
+            class="btn btn-primary btn-sm">
+				 CUENTAS
+            </a>
+
+    </div>
+</div>
+
+
+
+<div class="card">
+    <div class="card-body">
+
+        <table class="table table-sm table-bordered table-hover">
+            <tbody>
+                <tr>
+                    <td class="bg-primary text-white text-center pt-5">HITO</td>
+                    <td class="bg-primary text-white text-center pt-5">Responsable</td>
+                    <td class="bg-primary text-white text-center">
+                        <table class="table table-sm table-bordered border-primary">
+                            <tr>
+                                <td colspan="3" class="bg-primary text-white text-center">Agosto</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-primary text-white text-center">W3</td>
+                                <td class="bg-primary text-white text-center">W4</td>
+                                <td class="bg-primary text-white text-center">W5</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-primary text-white text-center">12-18</td>
+                                <td class="bg-primary text-white text-center">19-25</td>
+                                <td class="bg-primary text-white text-center">26-01</td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td class="bg-primary text-white">
+                        <table class="table table-sm  table-bordered border-primary">
+                            <tr>
+                                <td colspan="4" class="bg-primary text-white text-center">Septiembre</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-primary text-white text-center">W1</td>
+                                <td class="bg-primary text-white text-center">W2</td>
+                                <td class="bg-primary text-white text-center">W3</td>
+                                <td class="bg-primary text-white text-center">W4</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-primary text-white text-center">2-8</td>
+                                <td class="bg-primary text-white text-center">9-15</td>
+                                <td class="bg-primary text-white text-center">16-22</td>
+                                <td class="bg-primary text-white text-center">23-29</td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td class="pt-5 text-center bg-primary text-white">
+                        Fecha de Entrega
+                    </td>
+
+                </tr>
+
+                <!--nivel 1-->
+                <tr>
+                    <td class="bg-light"><b>Presupuestos Productivos</b></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                </tr>
+                <tr>
+                    <td>Plan Productivo</td>
+                    <td>Planificación Farming</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td class="bg-info"></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td class="bg-secondary"></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Viernes 09/08 y Vie 06/09
+                    </td>
+                </tr>
+                <tr>
+                    <td>Asignación Comercial</td>
+                    <td>Comercial</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td class="bg-info"></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td class="bg-secondary"></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Lunes 19/08 y Vie 06/09
+                    </td>
+                </tr>
+                <tr>
+                    <td>Presupuesto Planta (en sistema)</td>
+                    <td>Planta</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td class="bg-info"></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td class="bg-secondary"></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Viernes 30/08 y Mar 17/09
+                    </td>
+                </tr>
+                <tr>
+                    <td>Presupuesto Farming costeado</td>
+                    <td>Planificación Farming</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td class="bg-info"></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td class="bg-secondary"></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Viernes 09/08 y Mar. 17/09
+                    </td>
+                </tr>
+                <tr>
+                    <td>Estrategia Alimentación y Salud con CEO/CFO</td>
+                    <td> Farming</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td class="bg-info"></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        Viernes 30/08
+                    </td>
+                </tr>
+                <tr>
+                    <td>Revisión de proyección de precios con CEO/CFO</td>
+                    <td>Comercial</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td class="bg-info"></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        Viernes 06/09
+                    </td>
+                </tr>
+
+                <!-- nivel 2-->
+                <tr>
+                    <td class="bg-light"><b>Presupuestos GAV e Indirectos</b></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                </tr>
+                <tr>
+                    <td>Sistema de carga GAV e indirectors habilitado</td>
+                    <td>CDG</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td class="bg-info"></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Miércoles 21/08
+                    </td>
+                </tr>
+                <tr>
+                    <td>Carga presupuesto Gastos Transversales</td>
+                    <td>TIC - RRHH - A&F</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td class="bg-info"></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Viernes 30/08
+                    </td>
+                </tr>
+                <tr>
+                    <td>Revisión de Finanzas de Gastos Transversales</td>
+                    <td>TIC - RRHH - A&F</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td class="bg-info"></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Miércoles 04/09
+                    </td>
+                </tr>
+                <tr>
+                    <td>Revisión de Gastos Transversales por Áreas de Soporte</td>
+                    <td>Áreas de Soporte</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td class="bg-info"></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Hasta Viernes 06/09
+                    </td>
+                </tr>
+                <tr>
+                    <td>Carga pptos. Áreas de Soporte y cierre sistema</td>
+                    <td>Áreas de Soporte</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td class="bg-info"></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        Lunes 09/09
+                    </td>
+                </tr>
+                <tr>
+                    <td>Revisión gastos Áreas de Soporte con CEO</td>
+                    <td>A&F - CDG</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td class="bg-info"></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        Hasta Jueves 12/09
+                    </td>
+                </tr>
+                <!-- nivel 3-->
+                <tr>
+                    <td class="bg-light"><b>Presupuestos CAPEX</b></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                </tr>
+                <tr>
+                    <td>Envío plantillas CAPEX</td>
+                    <td>CDG</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td class="bg-info"></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Jueves 22/08
+                    </td>
+                </tr>
+                <tr>
+                    <td>Pre-revisión proyectos CAPEX</td>
+                    <td>Divisiones - CDG</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td class="bg-info"></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Jueves 05/09
+                    </td>
+                </tr>
+                <tr>
+                    <td>Entrega plantillas CAPEX</td>
+                    <td>Divisiones</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td class="bg-info"></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Jueves 12/09
+                    </td>
+                </tr>
+                <tr>
+                    <td>Recepción Presentaciones CAPEX</td>
+                    <td>Divisiones</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td class="bg-info"></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Martes 17/09 (enviar a Control de Gestión <span class="text-danger">en Inglés</span>)
+                    </td>
+                </tr>
+                <tr>
+                    <td>Reuniones CAPEX con CEO</td>
+                    <td>divisiones</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="bg-info"></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        Martes 24/09 y Miércoles 25/09
+                    </td>
+                </tr>
+
+                <!-- nivel 4-->
+                <tr>
+                    <td class="bg-light"><b>Consolidación MTP</b></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                    <td class="bg-light"></td>
+                </tr>
+                <tr>
+                    <td>Consolidación CAPEX 2025-2029</td>
+                    <td>CDG</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="bg-info"></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Jueves 26/09
+                    </td>
+                </tr>
+                <tr>
+                    <td>Proyección Estados Financieros</td>
+                    <td>A&F</td>
+                    <td>
+                        <table class="text-center">
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="bg-info"></td>
+                            </tr>
+
+                        </table>
+                    </td>
+                    <td>
+                        Viernes 27/09
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="row mt-5 mb-5">
+            <div class="col">
+
+
+                <table class="table table-sm">
+                    <tr>
+                        <td>Tipo de cambio (CLP/USD)</td>
+                        <td>948,02</td>
+                    </tr>
+                    <tr>
+                        <td>Inlación anual</td>
+                        <td>3,4%</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col">
+                <table class="table table-sm">
+                    <tr>
+                        <td class="bg-info"></td>
+                        <td>Deadline</td>
+                    </tr>
+                    <tr>
+                        <td class="bg-secondary"></td>
+                        <td>Deadline update septiembre</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <p>
+            * Gastos Transversales considera los gasots de TIC, RRHH, depreciación y seguros que se cargan de manera transversal para todos los CECOS de GAV e Indirectos de la compañia
+        </p>
+        <p>
+            ** Áreas de Soporte considera a todos los CECOS de GAV e Indirectos de la compañia
+        </p>
+
+    </div>
+</div>

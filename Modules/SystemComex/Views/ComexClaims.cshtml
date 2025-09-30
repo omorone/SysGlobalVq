@@ -1,0 +1,687 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<div class="row">
+    <div class="col-md-12 col-lg-12 ">
+        <!--Sección-->
+        <div class="card mb-4">
+            <div class="card-body">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-controller="Main" asp-action="Index">INICIO</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><a asp-controller="SystemComex"
+                                asp-action="Index">COMEX</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">GESTIÓN DE RECLAMOS</li>
+                    </ol>
+                </nav>
+
+
+                <form name="formClaims" class="needs-validation" novalidate id="formClaims">
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <div class="card mt-3">
+                                <div class="card-body">
+                                    <h6>CLAIM</h6>
+                                    <div class="row">
+                                        <div class="col-12 col-lg-12 pb-3">
+                                            <label for="claims_cliente" class="small"
+                                                id="claims_cliente_label">Customer</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_cliente" name="claims_cliente"
+                                                    aria-describedby="claims_cliente_Help" value="" required >
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_fecha" class="small" id="claims_fecha_label">Date</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="date" class="form-control form-control-sm"
+                                                    id="claims_fecha" name="claims_fecha"
+                                                    aria-describedby="claims_fecha_Help" value="" required >
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_pais" class="small"
+                                                id="claims_pais_label">Country</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm" id="claims_pais"
+                                                    name="claims_pais" aria-describedby="claims_pais_Help" value="" required
+                                                    >
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_estado" class="small"
+                                                id="claims_estado_label">Status</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_estado" name="claims_estado"
+                                                    aria-describedby="claims_estado_Help" value="" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_clasificacion" class="small"
+                                                id="claims_clasificacion_label">Clasification</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_clasificacion" name="claims_clasificacion"
+                                                    aria-describedby="claims_clasificacion_Help" value="" required >
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-lg-12 pb-3">
+                                            <label for="claims_motivo" class="small"
+                                                id="claims_motivo_label">Reason/Cause</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_motivo" name="claims_motivo"
+                                                    aria-describedby="claims_motivo_Help" value="" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-lg-12 pb-3">
+                                            <label for="claims_tipo" class="small" id="claims_tipo_label">Type</label>
+                                            <div class="row">
+                                                <div class="col">
+                                                    <div class="form-check form-switch">
+                                                        <input type="radio" id="claims_tipo01" name="claims_tipo"
+                                                            value="si" class="form-check-input" required >
+                                                        <label class="form-check-label small"
+                                                            for="claims_tipo01">OBSERVACIÓN</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col">
+                                                    <div class="form-check form-switch">
+                                                        <input type="radio" id="claims_tipo02" name="claims_tipo"
+                                                            value="no" class="form-check-input" required >
+                                                        <label class="form-check-label small"
+                                                            for="claims_tipo02">RECLAMO</label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col">
+                                                    <div class="form-check form-switch">
+                                                        <input type="radio" id="claims_tipo03" name="claims_tipo"
+                                                            value="no" class="form-check-input" required >
+                                                        <label class="form-check-label small"
+                                                            for="claims_tipo02">RECALL</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col">
+                                                    <div class="form-check form-switch">
+                                                        <input type="radio" id="claims_tipo04" name="claims_tipo"
+                                                            value="no" class="form-check-input"required >
+                                                        <label class="form-check-label small"
+                                                            for="claims_tipo02">OTRO</label>
+                                                    </div>
+                                                </div>
+
+
+
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-lg-12 pb-3">
+                                            <label for="claims_comentarios" class="small"
+                                                id="claims_comentarios_label">Comments</label>
+                                            <div class="input-group input-group-sm">
+                                                <textarea class="form-control form-control-sm" id="claims_comentarios"
+                                                    name="claims_comentarios" rows="4"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card mt-3">
+                                <div class="card-body">
+                                    <h6>PRODUCT</h6>
+
+                                    <div class="row">
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_producto" class="small"
+                                                id="claims_producto_label">Product</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_producto" name="claims_producto"
+                                                    aria-describedby="claims_producto_Help" value="" required >
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_presentacion" class="small"
+                                                id="claims_presentacion_label">Presentation</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_presentacion" name="claims_presentacion"
+                                                    aria-describedby="claims_presentacion_Help" value="" required >
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_especie" class="small"
+                                                id="claims_especie_label">Specie</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_especie" name="claims_especie"
+                                                    aria-describedby="claims_especie_Help" value="" required >
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_calidad" class="small"
+                                                id="claims_calidad_label">Quality</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_calidad" name="claims_calidad"
+                                                    aria-describedby="claims_calidad_Help" value="" required >
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card mt-3">
+                                <div class="card-body">
+                                    <h6>EXPENSES</h6>
+                                    <div class="row">
+
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_facturamonto" class="small"
+                                                id="claims_facturamonto_label">Invoice Amount</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_facturamonto" name="claims_facturamonto"
+                                                    aria-describedby="claims_facturamonto_Help" value="" >
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_gastos" class="small"
+                                                id="claims_gastos_label">Expenses</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_gastos" name="claims_gastos"
+                                                    aria-describedby="claims_gastos_Help" value="" >
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_montodirecto" class="small"
+                                                id="claims_montodirecto_label">Direct Amount</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_montodirecto" name="claims_montodirecto"
+                                                    aria-describedby="claims_montodirecto_Help" value="" >
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_montoindirecto" class="small"
+                                                id="claims_montoindirecto_label">Indirect Amount</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_montoindirecto" name="claims_montoindirecto"
+                                                    aria-describedby="claims_montoindirecto_Help" value="" >
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_kilosreclamados" class="small"
+                                                id="claims_kilosreclamados_label">KG Claimed </label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_kilosreclamados" name="claims_kilosreclamados"
+                                                    aria-describedby="claims_kilosreclamados_Help" value="" >
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_kilostotales" class="small"
+                                                id="claims_kilostotales_label">Total KG</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_kilostotales" name="claims_kilostotales"
+                                                    aria-describedby="claims_kilostotales_Help" value="" >
+                                            </div>
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card mt-3">
+                                <div class="card-body">
+                                    <h6>ACCOUNTING (SAP)</h6>
+                                    <div class="row">
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_facturanumero" class="small"
+                                                id="claims_facturanumero_label">Invoice</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_facturanumero" name="claims_facturanumero"
+                                                    aria-describedby="claims_facturanumero_Help" value="" >
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_notadecredito" class="small"
+                                                id="claims_notadecredito_label">Credit Note</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_notadecredito" name="claims_notadecredito"
+                                                    aria-describedby="claims_notadecredito_Help" value="" >
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_pedido" class="small" id="claims_pedido_label">Sales Order</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_pedido" name="claims_pedido"
+                                                    aria-describedby="claims_pedido_Help" value="" >
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-lg-6 pb-3">
+                                            <label for="claims_entrega" class="small"
+                                                id="claims_entrega_label">Delivery</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    id="claims_entrega" name="claims_entrega"
+                                                    aria-describedby="claims_entrega_Help" value="" >
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card mt-3">
+                                <div class="card-body">
+                                    <h6>RESOLUTION</h6>
+                                    <div class="row">
+                                        <div class="col-12 col-lg-12 pb-3">
+                                            <label for="claims_resolucion" class="small"
+                                                id="claims_resolucion_label">Resolution</label>
+                                            <div class="input-group input-group-sm">
+                                                <textarea class="form-control form-control-sm" id="claims_resolucion"
+                                                    name="claims_resolucion" rows="4" required></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-12 mt-4 text-end">
+                            <button type="submit" class="btn btn-primary btn-sm" id="btnSubmit">Guardar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            
+        </div>
+    </div>
+</div>
+
+
+
+
+<!-- 
+    Modal Confirm
+-->
+<div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog"
+    aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal_confirm_dialog_label">
+                    CLAIMS
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="modal_confirm_dialog_body"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!--
+    toast message
+-->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header">
+      <!--<img src="/img/logo.jpg" class="rounded me-2" alt="...">-->
+      <strong class="me-auto">CLAIMS</strong>
+      <small>0 mins atrás</small>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+    <div class="toast-body" id="toast-body">
+      Hello, world! This is a toast message.
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+
+        function confirmModal(message, callback) {
+        var confirmIndex = true;
+        $('#modal_confirm_dialog_body').html(message);
+        $('#modal_confirm_dialog').modal('show');
+        $('#confirm_cancel').on("click", function () {
+            if (confirmIndex) {
+                callback(false);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+        $('#confirm_ok').on("click", function () {
+            if (confirmIndex) {
+                callback(true);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+    }
+
+
+</script>
+
+
+
+<script>
+
+    (function () {
+        'use strict';
+        window.addEventListener('load', function () {
+
+            let items = document.querySelectorAll('.container');
+            items[0].classList.remove('container');
+            items[0].classList.add('container-fluid');
+            items[1].classList.remove('container');
+            items[1].classList.add('container-fluid');
+            
+            const ToastMessage = document.getElementById('toast-body');
+            const toastLiveExample = document.getElementById('liveToast')
+            const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample)
+                        
+            
+            // CONTROL DE FORMULARIO
+           
+
+            var forms = document.getElementsByClassName('needs-validation');
+            var validation = Array.prototype.filter.call(forms, function (form) {
+                 
+                 var obj = {claims:[]};
+
+                form.addEventListener('submit', function (event) {
+
+                    if (form.checkValidity() === false) {
+                        
+                        ToastMessage.innerHTML = "Es necesario registrar algunos datos";
+                        toastBootstrap.show()
+                        form.classList.add('was-validated');
+
+                    } else {
+
+                        // confirmar
+                        confirmModal("Está seguro/a que desea guardar CLAIMS ?", function (confirm) {
+
+                            if (confirm) {
+
+                                try {
+
+                                    const formS = document.formClaims;
+                                    const formSerialize = $(formS).serializeArray();
+                                    formSerialize.map((element, i) => {
+                                        var t = element.name.split("_");
+                                        obj[t[0]].push({ key: t[1], description: $(`#${t[0]}_${t[1]}_label`).html(), value: element.value });
+                                    })
+                                    
+                                    console.log("datos", obj);
+
+                                
+                                    $.ajax({
+                                        url: "/52f0b823-3b09-45fe-9551-86136b782d3b",
+                                        type: "POST",
+                                        dataType: "json",
+                                        data: { jsonEstandar: JSON.stringify(obj) },
+                                        success: function (resp) {
+
+                                            if (resp.estado == "ok") {
+                                                formS.reset();
+                                                obj = {claims:[]};
+
+                                                ToastMessage.innerHTML = resp.msg;
+                                                toastBootstrap.show()
+                                                form.classList.add('was-validated');
+
+                                            } else {
+
+                                                ToastMessage.innerHTML = resp.msg;
+                                                toastBootstrap.show()
+                                                form.classList.add('was-validated');
+                                            }
+                                        },
+                                        error: function (jqXHR, textStatus, errorThrown) {
+                                            alert('Error - ' + errorThrown);
+                                        }
+                                    });
+
+                                } catch (e) {
+                                    console.log("excepción", e);
+                                }
+                            }
+                        });
+                    }
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                }, false);
+
+            });
+
+
+
+
+
+        });
+
+    })();
+
+</script>
+
+
+
+
+
+
+
+
+
+
+<!-- otros datos
+
+                        <div class="col-12 col-lg-3 pb-3">
+                            <label for="claims_fechasolucion" class="small" id="claims_fechasolucion_label">Fecha Solución</label>
+                            <div class="input-group input-group-sm">
+                                <input type="date"
+                                        class="form-control form-control-sm"
+                                        id="claims_fechasolucion"
+                                        name="claims_fechasolucion"
+                                        aria-describedby="claims_fechasolucion_Help"
+                                        value=""
+                                        >
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-3 pb-3">
+                            <label for="claims_area" class="small" id="claims_area_label">Área</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text"
+                                        class="form-control form-control-sm"
+                                        id="claims_area"
+                                        name="claims_area"
+                                        aria-describedby="claims_area_Help"
+                                        value=""
+                                        >
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-12 col-lg-3 pb-3">
+                            <label for="claims_fechaproduccion" class="small" id="claims_fechaproduccion_label">Fecha Producción</label>
+                            <div class="input-group input-group-sm">
+                                <input type="date"
+                                        class="form-control form-control-sm"
+                                        id="claims_fechaproduccion"
+                                        name="claims_fechaproduccion"
+                                        aria-describedby="claims_fechaproduccion_Help"
+                                        value=""
+                                        >
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-3 pb-3">
+                            <label for="claims_involucradinero" class="small" id="claims_involucradinero_label">Involucra Dinero</label>
+                            <div class="row">
+                                <div class="col">
+                                                <div class="form-check form-switch">
+                                                    <input 
+                                                        type="radio"
+                                                        id="claims_involucradinero01"
+                                                        name="claims_involucradinero"
+                                                        value="si"
+                                                        class="form-check-input"
+                                                        
+                                                        >
+                                                    <label 
+                                                        class="form-check-label small"
+                                                        for="claims_involucradinero01"
+                                                    >SI</label>
+                                                </div>
+                                                </div>
+                                                   <div class="col">
+                                                    <div class="form-check form-switch">
+                                                    <input 
+                                                        type="radio"
+                                                        id="claims_involucradinero02"
+                                                        name="claims_involucradinero"
+                                                        value="no"
+                                                        class="form-check-input"
+                                                        
+                                                        >
+                                                    <label 
+                                                        class="form-check-label small"
+                                                        for="claims_involucradinero02"
+                                                    >NO</label>
+                                                </div>
+                                            </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-3 pb-3">
+                            <label for="claims_nc" class="small" id="claims_nc_label">NC</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text"
+                                        class="form-control form-control-sm"
+                                        id="claims_nc"
+                                        name="claims_nc"
+                                        aria-describedby="claims_nc_Help"
+                                        value=""
+                                        >
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-3 pb-3">
+                            <label for="claims_valido" class="small" id="claims_valido_label">Valido</label>
+                            <div class="row">
+                                <div class="col">
+                                                <div class="form-check form-switch">
+                                                    <input 
+                                                        type="radio"
+                                                        id="claims_valido01"
+                                                        name="claims_valido"
+                                                        value="si"
+                                                        class="form-check-input"
+                                                        
+                                                        >
+                                                    <label 
+                                                        class="form-check-label small"
+                                                        for="claims_valido01"
+                                                    >SI</label>
+                                                </div>
+                                                </div>
+                                                <div class="col">
+                                                    <div class="form-check form-switch">
+                                                    <input 
+                                                        type="radio"
+                                                        id="claims_valido02"
+                                                        name="claims_valido"
+                                                        value="no"
+                                                        class="form-check-input"
+                                                        
+                                                        >
+                                                    <label 
+                                                        class="form-check-label small"
+                                                        for="claims_valido02"
+                                                    >NO</label>
+                                                </div>
+
+
+                                            </div>
+
+                            </div>
+                        </div>
+
+
+                        <div class="col-12 col-lg-3 pb-3">
+                            <label for="claims_resgistrocalidad" class="small" id="claims_resgistrocalidad_label">Registro Calidad</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text"
+                                        class="form-control form-control-sm"
+                                        id="claims_resgistrocalidad"
+                                        name="claims_resgistrocalidad"
+                                        aria-describedby="claims_resgistrocalidad_Help"
+                                        value=""
+                                        >
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-3 pb-3">
+                            <label for="claims_numeroobservacion" class="small" id="claims_numeroobservacion_label">Número Observación</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text"
+                                        class="form-control form-control-sm"
+                                        id="claims_numeroobservacion"
+                                        name="claims_numeroobservacion"
+                                        aria-describedby="claims_numeroobservacion_Help"
+                                        value=""
+                                        >
+                            </div>
+                        </div>
+
+                        -->
+
+
+
+

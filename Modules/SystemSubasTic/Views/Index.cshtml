@@ -1,0 +1,189 @@
+﻿@using System.Globalization
+@using static WebApplicationPlanta.Models.SystemSubasTicModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+  CultureInfo chile = new CultureInfo("es-CL");
+}
+<style>
+  #offcanvasRight02 {
+    min-height: 80vh;
+
+  }
+</style>
+
+
+
+
+<div class="card">
+  <div class="card-body">
+
+    <div class="row">
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item active" aria-current="page"> PRODUCTOS DISPONIBLES</li>
+          </ol>
+        </nav>
+      </div>
+      <div class="col text-end">
+
+        <a asp-controller="SystemSubasTic" asp-action="SystemSubasTicProductOfertados"
+          class="btn btn-outline-primary btn-sm">
+          <i class="fa-solid fa-cart-shopping"></i> PRODUCTOS OFERTADOS
+        </a>
+
+        <a asp-controller="SystemSubasTic" asp-action="SystemSubasTicTermsAndConditions"
+          class="btn btn-outline-primary btn-sm">
+          <i class="fa-solid fa-gavel fa-spin"></i> TÉRMINOS Y CONDICIONES
+        </a>
+
+      </div>
+    </div>
+
+
+    <table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+      <thead>
+        <tr>
+          <th>Favorito</th>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>Precio</th>
+          <th>Ofertado</th>
+          <th>Imágenes</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+
+
+        @{
+          var favoriteProducts = ((IEnumerable<dynamic>)ViewBag.Products).Where(p => ((IEnumerable<dynamic>)p.Fav)?.Any(f
+          => f.ProductUuid == p.Product.ProductUuid && f.UserName == ViewBag.User.UserName) ?? false).ToList();
+          var products = (IEnumerable<dynamic>)ViewBag.Products;
+          var nonFavoriteProducts = products.Where(p => !((IEnumerable<dynamic>)p.Fav)?.Any(f => f.ProductUuid ==
+          p.Product.ProductUuid && f.UserName == ViewBag.User.UserName) ?? false).ToList();
+          var allProducts = favoriteProducts.Concat(nonFavoriteProducts);
+
+          foreach (ProductWithAll p in allProducts)
+          {
+            if (p.Product.ProductStatus == 1)
+            {
+              var isFavorite = p.Fav?.Any(f => f.ProductUuid == p.Product.ProductUuid && f.UserName == ViewBag.User.UserName)
+              ?? false;
+
+              var imagen = p.Images.FirstOrDefault()?.ProductImageName ?? "No image available";
+
+              <tr>
+                <td><input type="checkbox" id="@(p.Product.ProductUuid)" @(isFavorite ? "checked" : "")
+                    value="@(isFavorite)" /></td>
+                <td>@(p.Product.ProductName)</td>
+                <td>@(p.Product.ProductDescription)</td>
+                <td>@(p.Product.ProductPrice.ToString("C0", chile))</td>
+                <td>
+                  @{
+                    var lastOffer = p.Auction?.OrderByDescending(o => o.Amount).FirstOrDefault()?.Amount ?? 0;
+                  }
+                  @(lastOffer.ToString("C0", chile))
+                </td>
+                <td>
+                  <img src="img/subastic/@(imagen)" alt="Imagen del producto 1" width="32" />
+                </td>
+                <td>
+                  <a asp-controller="SystemSubasTic" asp-action="SystemSubasTicProductDetail"
+                    asp-route-ProductUuid="@(p.Product.ProductUuid)" class="btn btn-outline-primary"><i
+                      class="fa-solid fa-magnifying-glass"></i></a>
+                </td>
+              </tr>
+            }
+          }
+        }
+
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+<script>
+
+  (function () {
+    'use strict';
+    window.addEventListener('load', function () {
+
+      let items = document.querySelectorAll('.container');
+      items[0].classList.remove('container');
+      items[0].classList.add('container-fluid');
+      items[1].classList.remove('container');
+      items[1].classList.add('container-fluid');
+
+      var table = new DataTable('#myTable', {
+        language: {
+          url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+        },
+      });
+    });
+
+  })();
+
+</script>
+
+<script>
+
+  document.querySelectorAll('input[type="checkbox"]').forEach(function (checkbox) {
+
+    checkbox.addEventListener('change', function () {
+
+      /*
+      if (this.checked) {
+        console.log('Checkbox is checked with id:', this.id);
+      } else {
+        console.log('Checkbox is unchecked with id:', this.id);
+      }*/
+
+
+
+      $.ajax({
+        url: "/c99c8c02-a6ac-4ac0-8136-43463f349eb0",
+        type: "POST",
+        dataType: "json",
+        data: { "ProductUuid": `${this.id}` },
+        success: function (resp) {
+
+
+         // console.log(resp);
+
+          if (resp.estado == "ok") {
+
+            /*
+              setInterval(function () {
+                  location.reload();
+              }, 2000);
+            */
+
+
+          } else {
+
+          }
+
+          /*
+          const ToastMessage = document.getElementById('toast-body');
+          const toastLiveExample = document.getElementById('liveToast');
+          const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+          ToastMessage.innerHTML = `${resp.msg}`;
+          toastBootstrap.show();*/
+
+
+
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+          alert('Error - ' + errorThrown);
+        }
+      });
+
+
+    });
+  });
+
+
+
+</script>

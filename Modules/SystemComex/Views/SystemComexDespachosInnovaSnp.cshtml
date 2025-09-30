@@ -1,0 +1,89 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+
+<!--Sección-->
+<div class="card ">
+    <div class="card-body">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active" aria-current="page"><a asp-controller="SystemComex"
+                        asp-action="Index">COMEX</a></li>
+                <li class="breadcrumb-item active" aria-current="page">DESPACHOS INNOVA SNP</li>
+            </ol>
+        </nav>
+        <div class="row">
+            <div class="col-12">
+                <form name="formEstandar" class="needs-validation" novalidate id="formEstandar"
+                    asp-action="SystemComexDespachosInnovaSnpDownload" method="post">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="cajas" class="small" id="cajas_label">Ingresar números de cajas separados
+                                    por línea</label>
+                                <textarea class="form-control" id="cajas" name="cajas" rows="3" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 pt-4">
+                        <div class="input-group">
+                            <button class="btn btn-outline-primary" type="submit">BUSCAR</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    document.getElementById('formEstandar').addEventListener('submit', function (event) {
+        event.preventDefault(); // Evita el envío normal del formulario
+        //console.log("log del envío");
+        Swal.fire({
+            title: "BUSCANDO",
+            html: `
+                    <div class="spinner-border indicadordetiempo" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    `,
+            showConfirmButton: false,
+        });
+
+        var formData = new FormData(this);
+        var xhr = new XMLHttpRequest();
+
+        xhr.open('POST', this.action, true);
+
+        xhr.onload = function () {
+            // La solicitud se completó con éxito
+            if (xhr.status === 200) {
+
+                var blob = new Blob([xhr.response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                var link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+                var currentDate = new Date();
+                var formattedDate = currentDate.getFullYear() +
+                    ("0" + (currentDate.getMonth() + 1)).slice(-2) +
+                    ("0" + currentDate.getDate()).slice(-2) + "_" +
+                    ("0" + currentDate.getHours()).slice(-2) +
+                    ("0" + currentDate.getMinutes()).slice(-2) +
+                    ("0" + currentDate.getSeconds()).slice(-2);
+                link.download = 'Despachos_' + formattedDate + '.xlsx';
+                link.click();
+                //console.log('El formulario se envió y el archivo se descargó correctamente.');
+            } else {
+                console.error('Error en la solicitud:', xhr.statusText);
+            }
+            Swal.close();
+        };
+
+        xhr.onerror = function () {
+            console.error('Error en la solicitud.');
+            Swal.close();
+        };
+
+        xhr.responseType = 'blob'; // Esperar  respuesta de tipo Blob
+        xhr.send(formData);
+    });
+</script>

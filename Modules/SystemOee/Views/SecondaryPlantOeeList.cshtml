@@ -1,0 +1,140 @@
+﻿@using static WebApplicationPlanta.Models.SystemOeeSecondaryPlantModel
+<style>
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height:70vh;
+	}
+	.breadcrumb{
+		background-color:transparent;
+	}
+</style>
+
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body">
+				<nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a asp-controller="SystemOee" asp-action="Index">OEE</a></li>
+						<li class="breadcrumb-item active" aria-current="page">SECUNDARIA</li>
+						
+					</ol>
+				</nav>
+
+				<table class="table table-bordered table-sm tableFixHead mt-3" id="myTable">
+					<thead class="thead-light">
+						<tr>
+							<th>Semana</th>
+							<th>Fecha</th>
+							<th>Supervisor</th>
+							<th>Horas del Turno</th>
+							<th>Sección</th>
+							<th>Turno</th>
+							<th>Número de Personas Durante el Turno</th>
+							<th>Número de Personas Objetivo</th>
+							<th>Productividad Efectiva (uni/persona)</th>
+							<th>Objetivo Productividad (uni/persona)</th>
+							<th>Cumplimiento Productividad %</th>
+							<th>Tiempo Disponible Turno (min)</th>
+							<th>Tiempo de Paro Programado (min)</th>
+							<th>Tiempo de Paro No Programado (min)</th>
+							<th>Tiempo Línea sin Producción (min)</th>
+							<th>Tiempo Operativo (min)</th>
+							<th>Tiempo de ciclo (min/uni)</th>
+							<th>Unidades Entrantes</th>
+							<th>Degradación Planta (Piezas DM+G+CR)</th>
+							<th>Disponibilidad %</th>
+							<th>Eficiencia %</th>
+							<th>Calidad %</th>
+							<th>OEE %</th>
+							<th>Productividad %</th>
+						</tr>
+					</thead>
+					<tbody>
+						@{	
+							if (@ViewBag.OeeRegistrados != null)
+							{
+								@foreach (VQSystemOeeSecondaryPlantOee item in @ViewBag.OeeRegistrados)
+								{
+									<tr>
+										<td>@(item.Semana)</td>
+										<td>@(item.Fecha.ToString("dd-MM-yyyy"))</td>
+										<td>@(item.Supervisor)</td>
+										<td>@(item.HorasDelTurno)</td>
+										<td>@(item.Seccion)</td>
+										<td>@(item.Turno)</td>
+										<td>@(item.NumeroDePersonasDuranteElTurno)</td>
+										<td>@(item.NumeroDePersonasObjetivo)</td>
+										<td>@(item.ProductividadEfectivaUniPersonas)</td>
+										<td>@(item.ObjetivoProductividadUniPersonas)</td>
+										<td>@(item.CumplimientoProductividad)</td>
+										<td>@(item.TiempoDisponibleTurno)</td>
+										<td>@(item.TiempoDeParoProgramado)</td>
+										<td>@(item.TiempoDeParoNoProgramado)</td>
+										<td>@(item.TiempoLineaSinProduccion)</td>
+										<td>@(item.TiempoOperativo)</td>
+										<td>@(item.TiempoDeCiclo)</td>
+										<td>@(item.UnidadesEntrantes)</td>
+										<td>@(item.DegradacionPlanta)</td>
+										<td>@(item.Disponibilidad)</td>
+										<td>@(item.Eficiencia)</td>
+										<td>@(item.Calidad)</td>
+										<td>@(item.Oee)</td>
+										<td>@(item.Productividad)</td>
+									</tr>
+								}
+							}
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script>
+
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+
+
+			var table = new DataTable('#myTable', {
+				language: {
+					url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+				},
+				order: [
+				[0, 'desc'],
+				[1, 'desc']
+				]
+			});
+
+
+		});
+
+	})();
+
+    function exportToXLSX() {
+
+        TableToExcel.convert(document.getElementById("table1"), {
+          name: "OEE Planta Secundaria.xlsx",
+          sheet: {
+            name: "Sheet"
+          }
+        });
+        
+		return false;
+
+    }
+
+
+</script>

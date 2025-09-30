@@ -1,0 +1,292 @@
+@using static WebApplicationPlanta.Models.SystemTrazaModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+
+    var ProductosSnp = ViewBag.SystemTrazaAocsProductSnpList as List<SystemTrazaAocsProductSnpDto>;
+    var Almacenes = ViewBag.SystemTrazaAocsAlmacenList as List<SystemTrazaAocsAlmacenDto>;
+    var TiposDeCajas = ViewBag.SystemTrazaAocsTipoDeCajaList as List<SystemTrazaAocsTipoDeCajaDto>;
+    var Totales = ViewBag.SystemTrazaAocsProductSnpTotals as SystemTrazaAocsProductSnpTotalesDto;
+
+}
+
+
+<div class="card">
+    <div class="card-body">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="SystemTraza" asp-action="Index">TRAZABILIDAD</a></li>
+                <li class="breadcrumb-item active" aria-current="page">PREPARAR AOCS</li>
+            </ol>
+        </nav>
+        <div class="row">
+            <div class="col-12 col-lg-12 pb-3">
+                <div class="input-group mb-3 input-group-sm">
+                    <span class="input-group-text">FOLIO SAP</span>
+                    <input type="text" class="form-control" aria-describedby="button-addon2" id="input-sap-folio"
+                        value="@ViewBag.FolioSapIn">
+                    <button class="btn btn-outline-primary" type="button" id="button-addon2" onclick="search()"><i
+                            class="fa-solid fa-search"></i> BUSCAR</button>
+                    @if (ProductosSnp.Count > 0)
+                    {
+                        <button class="btn btn-outline-primary" type="button" onclick="clean()"><i
+                                class="fa-solid fa-broom"></i> LIMPIAR</button>
+                        <a data-bs-toggle="offcanvas" href="#offcanvasRightAlmacenes" role="button"
+                            aria-controls="offcanvasExample" class="btn btn-outline-primary">
+                            <i class="fa-solid fa-plus"></i> ALMACEN, TIPO DE CAJA Y OBSERVACIÓN
+                        </a>
+                        <button class="btn btn-outline-primary" type="button" onclick="save()" id="save-button"><i
+                                class="fa-solid fa-save"></i> GUARDAR</button>
+
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (ProductosSnp.Count > 0)
+        {
+            <div class="row">
+                <div class="col">
+                    <div class="card bg-secondary text-white">
+                        <div class="card-body">
+
+                            @Totales.TotalCajas CAJAS
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card bg-secondary text-white">
+                        <div class="card-body">
+                            @Totales.TotalPiezas PIEZAS
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card bg-secondary text-white">
+                        <div class="card-body">
+                            @Totales.TotalKilos KILOS
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+                        <thead>
+                            <tr>
+                                <th>ESPECIE</th>
+                                <th>PRODUCTO SNP</th>
+                                <th>FECHA ELABORACIÓN</th>
+                                <th>LOTE</th>
+                                <th>N° CAJAS</th>
+                                <th>KILOS</th>
+                                <th>FECHA VENCIMIENTO</th>
+                                <th>UNIDAD</th>
+                                <th>PIEZAS</th>
+                                <th>TIPO ELABORACIÓN</th>
+                                <th>CÓDIGO SNP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (SystemTrazaAocsProductSnpDto Producto in ProductosSnp)
+                            {
+                                <tr>
+                                    <td>@Producto.Especie</td>
+                                    <td>@(Producto.Producto)</td>
+                                    <td>@Producto.FechaElabFormatted</td>
+                                    <td>@(Producto.Codigo)</td>
+                                    <td>@Producto.N_Envases</td>
+                                    <td>@Producto.PesoNeto</td>
+                                    <td>@Producto.FechaVctoFormatted</td>
+                                    <td>@Producto.Unidad</td>
+                                    <td>@Producto.Piezas</td>
+                                    <td>@Producto.TipoElab</td>
+                                    <td>@(Producto.CodigoSnp)</td>
+                                    
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!--Modal Observación, tipo de caja y almacen-->
+@if (ProductosSnp.Count > 0)
+{
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRightAlmacenes" aria-labelledby="offcanvasRightLabel">
+        <div class="offcanvas-header">
+            <h5 id="offcanvasRightLabel">PREPARAR AOCS</h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body">
+
+            <div class="mb-3">
+                <label for="input-aocs-observacion" class="form-label"><b>OBSERVACIÓN</b></label>
+                <textarea class="form-control" id="input-aocs-observacion" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="input-aocs-tipocaja" class="form-label"><b>TIPO DE CAJA</b></label>
+                @foreach (SystemTrazaAocsTipoDeCajaDto caja in TiposDeCajas)
+                {
+                    <div class="form-check form-switch mb-1">
+                        <input type="radio" id="input-aocs-tipocaja-@(caja.CajaID)" name="input-aocs-tipocaja"
+                            value="@(caja.CajaID)" class="form-check-input">
+                        <label class="custom-control-label">@(caja.Nombre)</label>
+                    </div>
+                }
+            </div>
+            <div class="mb-3">
+                <label for="input-aocs-almacen" class="form-label"><b>ALMACEN</b></label>
+                @foreach (SystemTrazaAocsAlmacenDto x in Almacenes)
+                {
+                    <div class="form-check form-switch mb-1">
+                        <input type="checkbox" id="input-aocs-almacen-@(x.SnpAlmacenID)" name="input-aocs-almacen"
+                            value="@(x.SnpAlmacenID)" class="form-check-input">
+                        <label class="custom-control-label">@(x.Nombre.ToUpper())</label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+
+
+
+}
+
+
+
+
+<script>
+    (function () {
+        'use strict';
+        window.addEventListener('load', function () {
+            let items = document.querySelectorAll('.container');
+            items[0].classList.remove('container');
+            items[0].classList.add('container-fluid');
+            items[1].classList.remove('container');
+            items[1].classList.add('container-fluid');
+            if ($('#myTable').length) {
+                $('#myTable').DataTable({
+                    language: {
+                        "url": "https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json"
+                    },
+                });
+
+            }
+
+            checkSelections();
+
+        });
+    })();
+</script>
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var cajaRadios = document.querySelectorAll('input[name="input-aocs-tipocaja"]');
+        var almacenCheckboxes = document.querySelectorAll('input[name="input-aocs-almacen"]');
+
+        cajaRadios.forEach(function (radio) {
+            radio.addEventListener('change', checkSelections);
+        });
+
+        almacenCheckboxes.forEach(function (checkbox) {
+            checkbox.addEventListener('change', checkSelections);
+        });
+
+        checkSelections();
+
+
+
+    });
+
+    function checkSelections() {
+        var cajaSelected = document.querySelector('input[name="input-aocs-tipocaja"]:checked') !== null;
+        var almacenSelected = document.querySelectorAll('input[name="input-aocs-almacen"]:checked').length > 0;
+        document.getElementById('save-button').disabled = !(cajaSelected && almacenSelected);
+    }
+    function search() {
+        location.href = `/58b9767e-5187-4197-bc67-c9c62a46ce04/${document.getElementById('input-sap-folio').value}`
+    }
+    function clean() {
+        location.href = `/58b9767e-5187-4197-bc67-c9c62a46ce04`
+    }
+    function save() {
+        Swal.fire({
+            title: `¿Estás seguro/a de preparar AOCS. FOLIO SAP <b>${document.getElementById('input-sap-folio').value}</b>?.`,
+            showDenyButton: true,
+            showCancelButton: false,
+            confirmButtonText: "Guardar",
+            denyButtonText: `No Guardar`
+        }).then((result) => {
+           
+            if (result.isConfirmed) {
+
+                Swal.fire({
+                    title: "GUARDANDO",
+                    html: `
+                        <div class="spinner-border indicadordetiempo" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    `,
+                    showConfirmButton: false,
+                });
+                $.ajax({
+                    url: "/beda9df4-becf-4bd7-89a1-37483a5debfc",
+                    type: "POST",
+                    dataType: "json",
+                    data: {
+                        "FolioSap": "@ViewBag.FolioSapIn",
+                        "TipoDeCaja": document.querySelector('input[name="input-aocs-tipocaja"]:checked').value,
+                        "Almacenes": Array.from(document.querySelectorAll('input[name="input-aocs-almacen"]:checked')).map(el => el.value).join(','),
+                        "Observacion": document.getElementById('input-aocs-observacion').value
+                    },
+                    success: function (resp) {
+
+                        if (resp.estado == "ok") {
+
+                            Swal.fire({
+                                icon: "success",
+                                title: `${resp.msg}`,
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+
+                            setInterval(clean, 2000);
+
+                        } else {
+                            console.log(resp);
+                        }
+
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert('Error - ' + errorThrown);
+                    }
+                });
+
+            } else if (result.isDenied) {
+
+            }
+        });
+
+    }
+
+</script>
+
+<script>
+    document.getElementById('input-aocs-observacion').addEventListener('input', function (e) {
+    let regex = /^[a-zA-Z0-9\s\- \ .]*$/;
+    let inputValue = e.target.value;
+    if (!regex.test(inputValue)) {
+        // Si el valor no es válido, eliminamos el último carácter
+        e.target.value = inputValue.slice(0, -1);
+    }
+});
+
+</script>

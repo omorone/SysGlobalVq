@@ -1,0 +1,320 @@
+@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+
+}
+<style>
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 60vh;
+	}
+
+	.breadcrumb {
+		background-color: transparent;
+	}
+</style>
+
+<div class="card">
+	<div class="card-body">
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a asp-controller="SystemHcpro" asp-action="Index">HCPRO</a></li>
+				<li class="breadcrumb-item active" aria-current="page">INGRESOS</li>
+			</ol>
+		</nav>
+
+		<div class="row">
+			<div class="col-12 col-lg-2 pb-3">
+				<label for="claims_fecha_for" class="small" id="claims_fecha_for_label">Desde</label>
+				<div class="input-group input-group-sm">
+					<input type="date" class="form-control form-control-sm" id="datefrom" name="datefrom"
+						aria-describedby="datefromHelp" required>
+				</div>
+			</div>
+			<div class="col-12 col-lg-2 pb-3">
+				<label for="claims_fecha_to" class="small" id="claims_fecha_to_label">Hasta</label>
+				<div class="input-group input-group-sm">
+					<input type="date" class="form-control form-control-sm" id="dateto" name="dateto"
+						aria-describedby="datetoHelp" required>
+				</div>
+			</div>
+			<div class="col-12 col-lg-2 pb-3 pt-4">
+				<div class="input-group input-group-sm">
+					<label for="" class="small" id="">&nbsp;</label>
+					<button type="button" class="btn btn-outline-primary " onclick="onConfig()" id="btn-on-config">
+						<i class="fa-solid fa-search"></i> Buscar
+					</button>
+					<button type="button" class="btn btn-outline-primary " onclick="ExportData()" id="btn-on-export">
+						<i class="fa-solid fa-file-excel"></i> Exportar
+					</button>
+				</div>
+			</div>
+			<div class="col-12 col-lg-2 pb-3 pt-4">
+				<div class="spinner-border indicadordetiempo" role="status" style="display: none;">
+					<span class="visually-hidden">Loading...</span>
+				</div>
+			</div>
+		</div>
+
+		<table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+			<thead class="">
+				<tr>
+					<th>RUN </th>
+					<th>NOMBRES </th>
+					<th>APELLIDOS </th>
+					<th>GRUPO </th>
+					<th>SUPERVISOR</th>
+					<th>TURNO</th>
+					<th>PORTERÍA</th>
+					<th>GEOVICTORIA</th>
+					<th>PEDILUVIO</th>
+					<th>TIEMPO DE INGRESO</th>
+					<th>TIEMPO VESTIDORES</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<!--
+	toast message
+-->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+	<div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+		<div class="toast-header">
+			<!--<img src="/img/logo.jpg" class="rounded me-2" alt="...">-->
+			<strong class="me-auto">HCPRO</strong>
+			<small>0 mins atrás</small>
+			<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+		</div>
+		<div class="toast-body" id="toast-body">
+			Hello, world! This is a toast message.
+		</div>
+	</div>
+</div>
+
+
+<script>
+
+
+	var dateFrom = document.getElementById('datefrom');
+	dateFrom.value = new Date().toISOString().split("T")[0];
+	let date = new Date();
+	date.setDate(date.getDate() - 21); // 21 days = 3 weeks
+	//console.log(date.toLocaleDateString());
+	dateFrom.min = date.toISOString().split("T")[0];
+	dateFrom.max = new Date().toISOString().split("T")[0];
+
+	var dateTo = document.getElementById('dateto')
+	dateTo.value = new Date().toISOString().split("T")[0];
+	dateTo.min = date.toISOString().split("T")[0];
+	dateTo.max = new Date().toISOString().split("T")[0];
+
+
+
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+
+			document.getElementById("datefrom").addEventListener("change", function () {
+
+				var inputFrom = `${this.value}`; // from
+				var dateEnteredFrom = new Date(inputFrom).toISOString().split("T")[0];
+				var inputTo = `${dateTo.value}`;
+				var dateEnteredTo = new Date(inputTo).toISOString().split("T")[0];
+				dateTo.min = dateEnteredFrom;
+
+				console.log(`${dateEnteredFrom}  - ${dateEnteredTo}`);
+
+			});
+
+			document.getElementById("dateto").addEventListener("change", function () {
+
+				var inputTo = `${this.value}`;
+				var dateEnteredTo = new Date(inputTo).toISOString().split("T")[0];
+				var inputFrom = `${dateFrom.value}`;
+				var dateEnteredFrom = new Date(inputFrom).toISOString().split("T")[0];
+				dateFrom.max = dateEnteredTo;
+
+				console.log(`${dateEnteredFrom}  - ${dateEnteredTo}`);
+
+			});
+
+		});
+
+	})();
+
+
+	var ops = [];
+	function onConfig() {
+
+		workers = [];
+		segundos = 0;
+
+		$("#btn-on-config").css("display", "none");
+		$("#btn-on-export").css("display", "none");
+
+		try {
+
+			const ForSend = {
+				from: dateFrom.value,
+				to: dateTo.value
+			}
+
+			var segundosON = setInterval(function () {
+				//$(".cantidadsegundos").html(`<div class="">${segundos} segundos</div>`);
+				console.log(`esperando ${segundos}`);
+				$(".indicadordetiempo").show();
+				segundos++;
+			}, 1000);
+
+			opstable = ``;
+			$("#myTable").DataTable().destroy();
+			$.ajax({
+				url: "/4e190c57-1abe-487f-ba4c-e100a52c7de6",
+				type: "POST",
+				dataType: "json",
+				data: { jsonEstandar: JSON.stringify(ForSend) },
+				success: function (resp) {
+
+					if (resp.estado == "ok") {
+						//
+						ops = JSON.parse(resp.datos);
+
+						$("#btn-on-config").css("display", "block");
+						$("#btn-on-export").css("display", "block");
+						//
+
+						$('#myTable').DataTable({
+							data: ops,
+							columns: [
+								{ data: 'OperatorIdentifier' },
+								{ data: 'Name' },
+								{ data: 'LastName' },
+								{ data: 'OperatorGroupDescription' },
+								{ data: 'Supervisor' },
+								{ data: 'ShiftDisplay' },
+								{ data: 'GoalEntryDatetFormatted' },
+
+								{ data: 'StartOfTheDayFormatted' },
+								{ data: 'FootBathEntryFormatted' },
+								{ data: 'AdmissioTime' },
+								{ data: 'LookerRoomTime' },
+							],
+							language: {
+								url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+							},
+							fixedHeader: true
+						});
+
+
+					} else {
+						console.log(`else ${resp.msg}`);
+					}
+
+					clearTimeout(segundosON);
+					const ToastMessage = document.getElementById('toast-body');
+					const toastLiveExample = document.getElementById('liveToast');
+					const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+					ToastMessage.innerHTML = resp.msg;
+					$(".indicadordetiempo").hide();
+					toastBootstrap.show()
+
+				},
+				error: function (jqXHR, textStatus, errorThrown) {
+					alert('Error - ' + errorThrown);
+				}
+
+			});
+
+		} catch (e) {
+			console.log("e", e);
+		}
+	}
+
+
+	function ExportData() {
+
+		if (ops.length > 0) {
+
+			filename = `${dateFrom.value}_${dateTo.value}TIEMPOS_DE_INGRESO.xlsx`;
+			data = ops;
+			let newctas = [];
+
+			data.map((cta) => {
+
+				const doA = new Date(cta.GoalEntryDate);
+				const doB = new Date(cta.StartOfTheDay);
+				const doC = new Date(cta.FootBathEntry);
+
+				let data_i =
+				{
+					'RUN': cta.OperatorIdentifier,
+					'NOMBRES': cta.Name,
+					'APELLIDOS': cta.LastName,
+					'GRUPO': cta.OperatorGroupDescription,
+					'SUPERVISOR': cta.Supervisor,
+					'TURNO': cta.ShiftDisplay,
+					'FECHA ENTRADA PORTERÍA': doA,
+					'FECHA INICIO JORNADA (GEOVICTORIA)': doB,
+					'FECHA 1° INGRESO PEDILUVIO': doC,
+					'TIEMPO DE INGRESO (ENTRADA-GEOVICTORIA)': cta.AdmissioTime,
+					'TIEMPO VESTIDORES (GV-INGRESO PEDILUVIO)': cta.LookerRoomTime
+				};
+
+				newctas.push(data_i);
+
+			});
+
+
+			const wb = XLSX.utils.book_new();
+
+			const ws = XLSX.utils.json_to_sheet(newctas);
+			let contador = 2;
+			newctas.forEach((x, i) => {
+				ws[`F${contador}`].z = 'dd-mm-yyyy HH:mm:ss';
+				ws[`G${contador}`].z = 'dd-mm-yyyy HH:mm:ss';
+				ws[`H${contador}`].z = 'dd-mm-yyyy HH:mm:ss';
+				ws[`I${contador}`].z = 'HH:mm:ss';
+				ws[`J${contador}`].z = 'HH:mm:ss';
+				contador++;
+			})
+
+			ws["!cols"] = [
+				{ wch: newctas.reduce((w, r) => Math.max(w, r['RUN'].length), 10) },
+				{ wch: newctas.reduce((w, r) => Math.max(w, r['NOMBRES'].length), 10) },
+				{ wch: newctas.reduce((w, r) => Math.max(w, r['APELLIDOS'].length), 10) },
+				{ wch: newctas.reduce((w, r) => Math.max(w, r['GRUPO'].length), 10) },
+				{ wch: newctas.reduce((w, r) => Math.max(w, r['SUPERVISOR'].length), 10) },
+				{ wch: newctas.reduce((w, r) => Math.max(w, r['TURNO'].length), 10) },
+				{ wch: newctas.reduce((w, r) => Math.max(w, r['FECHA ENTRADA PORTERÍA'].toString().length), 10) },
+				{ wch: newctas.reduce((w, r) => Math.max(w, r['FECHA INICIO JORNADA (GEOVICTORIA)'].toString().length), 10) },
+				{ wch: newctas.reduce((w, r) => Math.max(w, r['FECHA 1° INGRESO PEDILUVIO'].toString().length), 10) },
+				{ wch: newctas.reduce((w, r) => Math.max(w, r['TIEMPO DE INGRESO (ENTRADA-GEOVICTORIA)'].length), 10) },
+				{ wch: newctas.reduce((w, r) => Math.max(w, r['TIEMPO VESTIDORES (GV-INGRESO PEDILUVIO)'].length), 10) }
+			];
+
+			XLSX.utils.book_append_sheet(wb, ws, `HOJA1`);
+
+			XLSX.writeFile(wb, filename);
+
+		}
+
+	}
+
+</script>

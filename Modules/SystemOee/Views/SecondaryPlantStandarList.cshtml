@@ -1,0 +1,64 @@
+﻿<style>
+	h2 {
+		font-size: 1.5rem !important;
+	}
+</style>
+<div class="card">
+	<div class="card-body">
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a asp-controller="SystemOee" asp-action="Index">OEE</a></li>
+				<li class="breadcrumb-item active" aria-current="page">SECUNDARIA</li>
+				<li class="breadcrumb-item active" aria-current="page">ESTÁNDAR</li>
+			</ol>
+		</nav>
+		@{
+			if (@ViewBag.EstandaresRegistrados != null)
+			{
+				<nav>
+					<div class="nav nav-tabs" id="nav-tab" role="tablist">
+						@foreach (var estandar in @ViewBag.EstandaresRegistrados)
+						{
+							<button class="nav-link " id="@(estandar.seccion.key)-@(estandar.turno.key)-tab" data-bs-toggle="tab"
+								data-bs-target="#nav-@(estandar.seccion.key)-@(estandar.turno.key)" type="button" role="tab"
+								aria-controls="nav-@(estandar.seccion.key)-@(estandar.turno.key)"
+								aria-selected="true">@(estandar.seccion.value) @(estandar.turno.value)</button>
+						}
+					</div>
+				</nav>
+				<div class="tab-content" id="nav-tabContent">
+					@foreach (var estandar in @ViewBag.EstandaresRegistrados)
+					{
+						<div class="tab-pane fade   " id="nav-@(estandar.seccion.key)-@(estandar.turno.key)" role="tabpanel"
+							aria-labelledby="nav-@(estandar.seccion.key)-@(estandar.turno.key)-tab">
+							<h2 class="mt-3">Sección</h2>
+							<p>@(estandar.seccion.value)</p>
+							<h2>Turno</h2>
+							<p>@(estandar.turno.value)</p>
+							<h2>@(estandar.vl.description)</h2>
+							@foreach (var vl in estandar.vl.matriz)
+							{
+								<p>@(vl.description) : @(vl.value)</p>
+							}
+							<h2>@(estandar.pp.description)</h2>
+							@foreach (var pp in estandar.pp.matriz)
+							{
+								<p>@(pp.description) : @(pp.value)</p>
+							}
+							<h2>@(estandar.rol.description)</h2>
+							@foreach (var rol in estandar.rol.matriz)
+							{
+								<p>@(rol.description): @(rol.value)</p>
+							}
+							<h2>@(estandar.moa.description)</h2>
+							@foreach (var moa in estandar.moa.matriz)
+							{
+								<p>@(moa.description): @(moa.value)</p>
+							}
+						</div>
+					}
+				</div>
+			}
+		}
+	</div>
+</div>

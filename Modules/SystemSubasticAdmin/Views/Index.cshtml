@@ -1,0 +1,228 @@
+﻿@using System.Globalization
+@using static WebApplicationPlanta.Models.SystemSubasTicModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+  CultureInfo chile = new CultureInfo("es-CL");
+}
+<div class="card">
+    <div class="card-body">
+
+    <div class="row">
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item active" aria-current="page">ADMINISTRADOR DE SUBASTAS</li>
+          </ol>
+        </nav>
+      </div>
+      <div class="col text-end">
+
+        <a asp-controller="SystemSubasTicAdmin" asp-action="SystemSubasTicAdminProductListLastOferta">
+          PRODUCTOS OFERTADOS
+        </a>
+        
+      </div>
+    </div>
+
+
+
+<div class="card">
+    <div class="card-body">
+        <div class="card-title"><b>Registro de Producto</b></div>
+        <form id="productForm" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="productName" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="productName" required>
+            </div>
+            <div class="mb-3">
+                <label for="productDescription" class="form-label">Descripción</label>
+                <textarea class="form-control" id="productDescription" rows="3" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="productPrice" class="form-label">Precio</label>
+                <input type="number" class="form-control" id="productPrice" required>
+            </div>
+            <div class="mb-3">
+                <label for="productCategory" class="form-label">Categoría</label>
+                <div>
+                <input type="radio" id="categoryMonitor" name="category" value="monitor" required>
+                <label for="categoryMonitor">Monitor</label>
+                </div>
+                <div>
+                <input type="radio" id="categoryComputer" name="category" value="computador" required>
+                <label for="categoryComputer">Computador</label>
+                </div>
+                <div>
+                <input type="radio" id="categoryOther" name="category" value="otro" required>
+                <label for="categoryOther">Otro</label>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="productImages" class="form-label">Subir Imágenes</label>
+                <input type="file" class="form-control" id="productImages" accept="image/*" multiple required>
+            </div>
+            <div class="mb-3">
+                <label for="productInventoryPlate" class="form-label">Placa de Inventario</label>
+                <input type="text" class="form-control" id="productInventoryPlate" required>
+            </div>
+            <button type="submit" class="btn btn-primary" id="button-addon2">Enviar</button>
+        </form>
+
+        <script>
+            document.getElementById('productForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const productName = document.getElementById('productName').value;
+            const productDescription = document.getElementById('productDescription').value;
+            const productPrice = document.getElementById('productPrice').value;
+            const productCategory = document.querySelector('input[name="category"]:checked').value;
+            const productImages = document.getElementById('productImages').files;
+            const productInventoryPlate = document.getElementById('productInventoryPlate').value;
+
+            const formData = new FormData();
+            formData.append('name', productName);
+            formData.append('description', productDescription);
+            formData.append('price', productPrice);
+            formData.append('category', productCategory);
+            formData.append('inventoryplate', productInventoryPlate);
+
+            for (let i = 0; i < productImages.length; i++) {
+                formData.append('images', productImages[i]);
+            }
+
+            fetch('/d85f724c-dd94-47b3-9117-df4eed57b273', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                
+                console.log('Success:', data);
+                
+                //alert('Producto registrado con éxito');
+
+                Swal.fire({
+                
+                icon: "success",
+                title: "Producto registrado con éxito",
+                showConfirmButton: false,
+                timer: 1500
+                });
+
+
+            setInterval(() => {
+                location.reload();
+
+
+            }, 2000);
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                alert('Error al enviar el formulario');
+            });
+
+         
+
+            });
+        </script>
+   
+    </div>
+</div>
+
+
+<!-- registros realizados -->
+
+<div class="card mt-4">
+    <div class="card-body">
+
+<div class="card-title"><b>Productos Registrados</b></div>
+
+            <table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Precio</th>
+                        <th>Placa de Inventario</th>
+                        <th>Estado</th>
+                        <th>Imágenes</th>
+                        <th>Opciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @{
+                    foreach(ProductWithAll p in ViewBag.Products){
+
+                         var imagen = p.Images.FirstOrDefault()?.ProductImageName ?? "No image available";
+
+                        <tr>                       
+                            <td>@(p.Product.ProductName)</td>
+                            <td>@(p.Product.ProductDescription)</td>
+                            <td>@(p.Product.ProductPrice.ToString("C0", chile))</td>
+                            <td>@(p.Product.ProductInventoryPlate)</td>
+                            <td>@(p.Product.ProductStatus==0?"Desactivado":p.Product.ProductStatus==1?"Activado":p.Product.ProductStatus==2?"Subastado":"Estado Desconocido")</td>
+                            <td>
+                                <img src="img/subastic/@(imagen)" alt="@(p.Product.ProductName)" width="32" />
+                            </td>
+                            <td>
+                                
+                                <a 
+                                asp-controller="SystemSubasTic" 
+                                asp-action="SystemSubasTicProductDetail"
+                                asp-route-ProductUuid="@(p.Product.ProductUuid)"
+                                target="_blank"
+                                class="btn btn-outline-primary"><i
+                                class="fa-regular fa-eye"></i></a>
+                                <a 
+                                asp-controller="SystemSubasTicAdmin" 
+                                asp-action="SystemSubasTicAdminProductEdit"
+                                asp-route-ProductUuid="@(p.Product.ProductUuid)"
+                                class="btn btn-outline-primary"><i
+                                class="fa-regular fa-edit"></i></a>
+
+                            </td>
+                        </tr>
+                    }
+                }
+                </tbody>
+            </table>
+
+    </div>
+</div>
+
+
+        
+   
+    </div>
+</div>
+
+
+<script>
+
+  (function () {
+    "use strict";
+    window.addEventListener("load", function () {
+      let items = document.querySelectorAll(".container");
+      items[0].classList.remove("container");
+      items[0].classList.add("container-fluid");
+      items[1].classList.remove("container");
+      items[1].classList.add("container-fluid");
+
+     	var table = new DataTable('#myTable', {
+				language: {
+					url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+				},
+			});
+
+    });
+  })();
+
+
+
+
+  </script>

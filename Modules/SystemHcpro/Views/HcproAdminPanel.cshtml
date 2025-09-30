@@ -1,0 +1,109 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<div class="card">
+	<div class="card-body">
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a asp-controller="SystemHcpro" asp-action="Index">HCPRO</a></li>
+				<li class="breadcrumb-item active" aria-current="page">CONFIGURACIONES AVANZADAS</li>
+			</ol>
+		</nav>
+		<div id="on-config">
+
+
+			<div class="card">
+				<div class="card-header"><b>GEOVICTORIA</b></div>
+
+				<div class="card-body">
+
+					<ul class="list-group">
+						<li class="list-group-item">Marcas de asistencia <button type="button"
+								class="btn btn-outline-primary float-end"
+								onclick="onConfig('854ab394-3751-44e2-a3eb-bdf108811d46')">
+								<i class="fa-solid fa-arrows-rotate"></i>
+							</button></li>
+					</ul>
+				</div>
+			</div>
+		</div>
+
+		<div class="spinner-border indicadordetiempo" style="display: none;">
+			<span class="visually-hidden">Loading...</span>
+		</div>
+
+
+	</div>
+</div>
+
+
+<!--
+	toast message
+-->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+	<div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+		<div class="toast-header">
+			<strong class="me-auto">HCPRO</strong>
+			<small>0 mins atrás</small>
+			<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+		</div>
+		<div class="toast-body" id="toast-body">
+			Hello, world! This is a toast message.
+		</div>
+	</div>
+</div>
+
+
+
+<script>
+
+	function onConfig(endpoint) {
+
+		workers = [];
+		segundos = 0;
+
+		$("#on-config").css("display", "none");
+
+		try {
+
+			var segundosON = setInterval(function () {
+				//$(".cantidadsegundos").html(`<div class="">${segundos} segundos</div>`);
+				console.log(`esperando ${segundos}`);
+				$(".indicadordetiempo").show();
+				segundos++;
+			}, 1000);
+			$.ajax({
+				url: `/${endpoint}`,
+				type: "POST",
+				dataType: "json",
+				//data: { jsonEstandar: JSON.stringify(ForSend) },
+				success: function (resp) {
+
+					if (resp.estado == "ok") {
+
+					} else {
+						console.log(`else ${resp.msg}`);
+					}
+
+					setTimeout(function () {
+						location.reload()
+					}, 3000);
+
+					const ToastMessage = document.getElementById('toast-body');
+					const toastLiveExample = document.getElementById('liveToast')
+					const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample)
+					ToastMessage.innerHTML = resp.msg;
+					$(".indicadordetiempo").hide();
+					toastBootstrap.show();
+				},
+				error: function (jqXHR, textStatus, errorThrown) {
+					alert('Error - ' + errorThrown);
+				}
+			});
+
+		} catch (e) {
+			console.log("e", e);
+		}
+	}
+
+
+
+</script>

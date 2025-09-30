@@ -1,0 +1,305 @@
+@using static WebApplicationPlanta.Models.SystemTrazaModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    var Almacenes = ViewBag.SystemTrazaAocsAlmacenList as List<SystemTrazaAocsAlmacenDto>;
+    
+}
+
+
+
+<div class="card">
+    <div class="card-body">
+         <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="SystemTraza" asp-action="Index">TRAZABILIDAD</a></li>
+                <li class="breadcrumb-item active" aria-current="page">ALMACENÉS</li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <div class="col">
+                <a data-bs-toggle="offcanvas" href="#offcanvasAlmacenes" role="button"
+                aria-controls="offcanvasExample" id="btnNuevoAlmacen" class="btn btn-outline-primary">
+                <i class="fa-solid fa-plus"></i> NUEVO
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTableAlmacen">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>CÓDIGO</th>
+                            <th>NOMBRE</th>
+                            <th>DIRECCIÓN</th>
+                             <th>ESTADO</th>
+                            <th>EDITAR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (SystemTrazaAocsAlmacenDto item in Almacenes)
+                        {
+                            <tr id="row-@(item.Codigo)">
+                                <td>@item.SnpAlmacenID</td>
+                                <td>@item.Codigo</td>
+                                <td>@item.Nombre</td>
+                                <td>@item.Direccion</td>
+                                <td>@(item.Estado ==1 ?"Activo":"Inactivo")</td>  
+                            
+                                <td><button data-bs-toggle="offcanvas" data-bs-target="#offcanvasRightUpdate" 
+                                aria-controls="offcanvasRightUpdate"
+                                onclick="updateAlmacenes(@item.SnpAlmacenID,'@(item.Codigo)','@(item.Nombre)','@(item.Direccion)','@(item.Estado)')"
+                                class="btn btn-outline-primary btn-sm">
+                                <i class="fa-solid fa-pen-to-square"></i></button></td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!--Modal para agregar nuevo almacén-->
+
+@if (Almacenes.Count > 0)
+{
+ <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasAlmacenes" aria-labelledby="offcanvasRightLabel">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasRightLabel"><b>Almacenés</b></h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+
+        <div class="mb-3">
+            <label for="input-aocs-codigo"><b>CÓDIGO</b></label>
+            <input type="text" class="form-control" id="input-aocs-codigo" placeholder="Código">
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-nombre"><b>NOMBRE</b></label>
+            <input type="text" class="form-control" id="input-aocs-nombre" placeholder="Nombre">
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-direccion"><b>DIRECCIÓN</b></label>
+            <input type="text" class="form-control" id="input-aocs-direccion">
+        </div>
+      
+
+        <div class="form-check form-switch mb-3">
+            <label class="custom-control-label" for="input-aocs-estado"><b>ESTADO</b></label>
+            <input type="checkbox" id="input-aocs-estado" name="input-aocs-tipocaja" 
+            class="form-check-input">
+            
+        </div>
+
+        <button class="btn btn-outline-primary mt-5" disabled id="btnSaveAlmacen" onclick="saveAlmacen()"><i class="fa-solid fa-save"></i> GUARDAR</button>
+    </div>
+
+ </div>  
+
+}
+
+<!-- Modal para actualizar almacenes  -->
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRightUpdate" aria-labelledby="offcanvasRightLabelUpdate">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasRightLabelUpdate"><strong>ACTUALIZAR ALMACÉN</strong></h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="mb-3">
+            <label for="input-aocs-codigoUpdate" class="form-label"><b>CÓDIGO</b></label>
+            <input type="text" class="form-control" id="input-aocs-codigoUpdate" readonly disabled>
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-nombreUpdate" class="form-label"><b>NOMBRE</b></label>
+            <input type="text" class="form-control" id="input-aocs-nombreUpdate">
+        </div>
+        <div class="mb-3">
+            <label for="input-aocs-direccionUpdate" class="form-label"><b>DIRECCIÓN</b></label>
+            <input type="text" class="form-control" id="input-aocs-direccionUpdate">
+        </div>
+        <div class="form-check form-switch mb-3">
+            <label for="input-aocs-estadoUpdate" class="custom-control-label"><b>ESTADO</b></label>
+            <input type="checkbox" id="input-aocs-estadoUpdate" name="input-aocs-estadoUpdate" 
+            class="form-check-input">
+        </div>
+        <div class="mb-3">
+            <button type="button" onclick="saveUpdateAlmacen()" class="btn btn-primary">
+                <i class="fa-solid fa-save fa-fade"></i> GUARDAR
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirm-->
+<div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog"
+	aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="modal_confirm_dialog_label">
+					ACTUALIZAR ALMACÉN
+				</h5>
+			</div>
+			<div class="modal-body">
+				<p id="modal_confirm_dialog_body"></p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+				<button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script>
+
+    function clean(){
+        location.href = "/7d9ba3e7-9ab3-4ee5-89b1-bbb8ea0960f2";
+
+    }
+    let almacenCodeTarget = null;
+
+    
+    function clean(){
+        console.log("FUNCIONA");
+        location.href = "/7d9ba3e7-9ab3-4ee5-89b1-bbb8ea0960f2";
+    }
+
+    function confirmModal(message, callback){
+        let confirmIndex = true;
+        $('#modal_confirm_dialog_body').html(message);
+        $('#modal_confirm_dialog').modal('show');
+        $('#confirm_cancel').on("click", function(){
+            if(confirmIndex){
+                callback(false);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+        $('#confirm_ok').on("click", function(){
+            if(confirmIndex){
+                callback(true);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+    }
+
+    //Func de actualización
+    function updateAlmacenes(SnpAlmacenId, Codigo, Nombre, Direccion, Estado) {
+        almacenCodeTarget = Codigo;
+        document.getElementById("input-aocs-codigoUpdate").value = Codigo;
+        document.getElementById("input-aocs-nombreUpdate").value = Nombre;
+        document.getElementById("input-aocs-direccionUpdate").value = Direccion;
+        document.getElementById("input-aocs-estadoUpdate").value = Estado;
+        //console.log("FUNCIONA");
+    }
+
+    function saveUpdateAlmacen(){
+        confirmModal(`¿Estás seguro/a de que deseas actualizar los datos para almacén <b>${document.getElementById('input-aocs-nombreUpdate').value}</b>?`, function(confirm){
+            if(confirm){
+                $.ajax({
+                    url: "e0cc7d2e-33eb-4d3c-80c8-2a9674241fee",
+                    type: "POST",
+                    dataType: "json",
+                    data:{
+                        "Codigo": almacenCodeTarget,
+                        "Nombre": document.getElementById('input-aocs-nombreUpdate').value,
+                        "Direccion": document.getElementById('input-aocs-direccionUpdate').value,
+                        "Estado": document.getElementById('input-aocs-estadoUpdate').checked ? 1 : 0
+                    },
+                    success: function(resp){
+                        if(resp.estado == "ok"){
+                            Swal.fire({
+                                icon: "success",
+                                title: "Almacén actualizado con éxito",
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+                            setInterval(clean, 2000);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    //Func save
+    function saveAlmacen(){
+        Swal.fire({
+            title: `¿Estás seguro/a de guardar almacén <b>${document.getElementById("input-aocs-nombre").value}</b>?`,
+            showDenyButton: true,
+            showCancelButton: false,
+            confirmButtonText: "Guardar",
+            denyButtonText: `No Guardar`
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'GUARDANDO',
+                    html: 'Espere un momento...',
+                    showConfirmButton: false,
+                });
+                $.ajax({
+                    url: "/1a577218-0d49-4f95-affb-c5ba2e8162bb",
+                    type: "POST",
+                    dateType: "json",
+                    data: {
+                        "Codigo": document.querySelector("#input-aocs-codigo").value,
+                        "Nombre": document.querySelector("#input-aocs-nombre").value,
+                        "Direccion": document.querySelector("#input-aocs-direccion").value,
+                        "Estado": document.querySelector("#input-aocs-estado").checked ? 1 : 0
+                    },
+                    success: function (resp) {
+                        if (resp.estado == "ok") {
+                            Swal.fire({
+                                icon:"success",
+                                title:"El almacen ha sido guardado.",
+                                showConfirmButton:false,
+                                timer:1500
+                            });
+
+                            setInterval(clean, 2000);
+                            
+                        } else {
+                            Swal.fire(
+                                'Error!',
+                                'Ha ocurrido un error al guardar el almacen.',
+                                'error'
+                            )
+                        }
+                    }
+                });
+            }
+        })
+    }
+
+document.addEventListener('DOMContentLoaded', function() {
+    
+    document.getElementById("btnSaveAlmacen").disabled = true;
+
+    document.getElementById("input-aocs-codigo").addEventListener("input", checkSelections);
+    document.getElementById("input-aocs-nombre").addEventListener("input", checkSelections);
+    document.getElementById("input-aocs-direccion").addEventListener("input", checkSelections);
+});
+
+function checkSelections() {
+    let codeSelected = document.getElementById("input-aocs-codigo").value.trim();
+    let nameSelected = document.getElementById("input-aocs-nombre").value.trim();
+    let addressSelected = document.getElementById("input-aocs-direccion").value.trim();
+    
+    console.log("Valores:", {codeSelected, nameSelected, addressSelected});
+
+    
+    document.getElementById("btnSaveAlmacen").disabled = !(codeSelected && nameSelected && addressSelected);
+}
+
+
+</script>

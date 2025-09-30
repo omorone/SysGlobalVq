@@ -1,0 +1,58 @@
+﻿@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+@using static WebApplicationPlanta.Models.SystemMtpModel
+@using System.Collections
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<div class="card">
+    <div class="card-body">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="SystemMtp" asp-action="Index">INICIO</a></li>
+                <li class="breadcrumb-item"><a asp-controller="SystemMtp" asp-action="SystemMtpUserMonitor">RESPONSABLE DE CECO</a></li>
+                <li class="breadcrumb-item"><a asp-controller="SystemMtp"
+                        asp-action="SystemMtpUserMonitorAccountsByCecoAndYear"
+                        asp-route-Ceco="@ViewBag.Ceco"
+                        asp-route-Year="@ViewBag.Year">@(ViewBag.Ceco) </a></li>
+                <li class="breadcrumb-item active" aria-current="page">IMPORTAR</li>
+            </ol>
+        </nav>
+        <div class="row">
+            <div class="col">
+                <div class="btn-group btn-group-sm">
+                    @foreach (KeyValuePair<int, string> year in @ViewBag.Years)
+                    {
+                        var ButtonClass = year.Value == ViewBag.Year ? "active" : "";
+                        if(
+                            year.Value != "2020" &&
+                            year.Value != "2021" &&
+                            year.Value != "2022" &&
+                            year.Value != "2023"
+                          ){
+                            <a class="btn btn-outline-primary @(ButtonClass)" asp-controller="SystemMtp"
+                                asp-action="SystemMtpUserMonitorAccountsByCecoAndYearImport" asp-route-Ceco="@(ViewBag.Ceco)"
+                                asp-route-Year="@(year.Value)">@(year.Value)
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+            <div class="col">
+                <form asp-asp-controller="SystemMtp" asp-action="SystemMtpUserMonitorAccountsByCecoAndYearImportUpload"
+                    asp-route-Ceco="@(ViewBag.Ceco)" asp-route-Year="@(ViewBag.Year)"
+                    asp-route-UploadToken="@(ViewBag.UploadToken)" enctype="multipart/form-data" method="post"
+                    target="_blank">
+                    <div class="input-group">
+                        <input type="file" name="file" class="form-control">
+                        <button class="btn btn-outline-primary " type="submit">Enviar</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col text-end">
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,315 @@
+﻿@using System.Globalization
+
+@using static WebApplicationPlanta.Models.SystemSubasTicModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+
+  ProductWithAll Producto = ViewBag.ProductDetail;
+
+
+}
+@{
+  CultureInfo chile = new CultureInfo("es-CL");
+}
+
+<div class="card">
+    <div class="card-body">
+
+        <div class="row">
+            <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="SystemSubasTicAdmin" asp-action="Index">ADMINISTRADOR DE SUBASTAS</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">EDITAR PRODUCTO</li>
+
+                </ol>
+            </nav>
+            </div>
+            <div class="col text-end">
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-lg-6 col-md-12">
+
+                <!--formulario-->
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="card-title"><b>Actualización de Producto</b></div>
+                        <form id="productForm" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="productName" class="form-label">Nombre</label>
+                                <input type="text" class="form-control" id="productName" required value="@(Producto.Product.ProductName)">
+                            </div>
+                            <div class="mb-3">
+                                <label for="productDescription" class="form-label">Descripción</label>
+                                <textarea class="form-control" id="productDescription" rows="3" required> @(Producto.Product.ProductDescription)</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="productPrice" class="form-label">Precio</label>
+                                <input type="number" class="form-control" id="productPrice" required value="@(Producto.Product.ProductPrice)">
+                            </div>
+                            <div class="mb-3">
+                                <label for="productCategory" class="form-label">Categoría</label>
+                                @{
+                                    foreach (VQtbSystemSubasTicProductCategory category in ViewBag.Categories)
+                                    {
+                                        <div>
+                                            <input 
+                                            type="radio" 
+                                            id="category@(category.Id)" 
+                                            name="category" 
+                                            value="@(category.CategoryName)" 
+                                            required
+                                            @(category.CategoryName.ToLower() == Producto.Product.ProductCategory.ToLower() ? "checked" : "")
+                                            >
+                                            <label for="category@(category.CategoryName)">@category.CategoryName</label>
+                                        </div>
+                                    }
+                                }
+                             
+
+                            </div>
+                            <div class="mb-3">
+                                <label for="productImages" class="form-label">Subir Imágenes</label>
+                                <input type="file" class="form-control" id="productImages" accept="image/*" multiple
+                                    >
+                            </div>
+                            <div class="mb-3">
+                                <label for="productInventoryPlate" class="form-label">Placa de Inventario</label>
+                                <input type="text" class="form-control" id="productInventoryPlate" required value="@(Producto.Product.ProductInventoryPlate)">
+                            </div>
+                             <div class="mb-3">
+                                <label for="productStatus" class="form-label">Estado</label>
+                                @{
+                                    foreach (VQtbSystemSubasTicProductStatus status in ViewBag.Status)
+                                    {
+                                        <div>
+                                            <input 
+                                            type="radio" 
+                                            id="status@(status.Id)" 
+                                            name="status" 
+                                            value="@(status.Id)" 
+                                            required
+                                            @(status.Id == Producto.Product.ProductStatus ? "checked" : "")
+                                            >
+                                            <label for="category@(status.StatusName)">@status.StatusName</label>
+                                        </div>
+                                    }
+                                }
+                             
+
+                            </div>
+
+                            <div class="mb-3">
+                            <button type="submit" class="btn btn-primary">Actualizar</button>
+                            </div>
+                        </form>
+
+                        <script>
+                            document.getElementById('productForm').addEventListener('submit', function (event) {
+                                event.preventDefault();
+
+                                const productName = document.getElementById('productName').value;
+                                const productDescription = document.getElementById('productDescription').value;
+                                const productPrice = document.getElementById('productPrice').value;
+                                const productCategory = document.querySelector('input[name="category"]:checked').value;
+                                const productImages = document.getElementById('productImages').files;
+                                const productInventoryPlate = document.getElementById('productInventoryPlate').value;
+                                const productStatus = document.querySelector('input[name="status"]:checked').value;
+
+                                const formData = new FormData();
+                                formData.append('name', productName);
+                                formData.append('description', productDescription);
+                                formData.append('price', productPrice);
+                                formData.append('category', productCategory);
+                                formData.append('inventoryplate', productInventoryPlate);
+                                formData.append('status', productStatus);
+
+                                for (let i = 0; i < productImages.length; i++) {
+                                    formData.append('images', productImages[i]);
+                                }
+
+                                fetch('/a1327883-9e35-4efc-811d-93e33e3c2edb', {
+                                    method: 'POST',
+                                    body: formData
+                                })
+                                    .then(response => {
+                                        if (!response.ok) {
+                                            throw new Error('Network response was not ok');
+                                        }
+                                        return response.json();
+                                    })
+                                    .then(data => {
+                                            Swal.fire({
+                                            icon: "success",
+                                            title: "Producto actualizado con éxito",
+                                            showConfirmButton: false,
+                                            timer: 1500
+                                            });
+
+                                        setInterval(() => {
+                                            location.reload();
+                                        }, 2000);
+                                    })
+                                    .catch((error) => {
+                                        console.error('Error:', error);
+                                        alert('Error al enviar el formulario');
+                                    });
+
+
+
+                            });
+                        </script>
+
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-lg-6 col-md-12">
+                <!--imagenes-->
+                <div class="row">
+          @{
+            var contador = 1;
+            foreach (VQtbSystemSubasTicProductImage img in Producto.Images)
+            {
+                <div class="col col-lg-4 col-md-4">
+                    <div class="card">
+                        <a 
+                            href="/img/subastic/@(img.ProductImageName)" target="_blank">
+                            <img src="/img/subastic/@(img.ProductImageName)" class="card-img-top" alt="...">
+                            </a>
+                        <div class="card-body text-center">
+                            <button class="btn  btn-outline-danger" onclick="deleteImage(@(img.Id),'@(img.ProductImageName)')"><i class="fa fa-trash"></i> Eliminar Imagen</button>
+                        </div>
+                    </div>
+                </div>
+              contador++;
+            }
+          }
+       
+
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+
+<!-- 
+    Modal Confirm
+-->
+<div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog"
+  aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal_confirm_dialog_label">
+          SUBASTAS
+        </h5>
+      </div>
+      <div class="modal-body">
+        <p id="modal_confirm_dialog_body"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+        <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+
+    (function () {
+        "use strict";
+        window.addEventListener("load", function () {
+
+            let items = document.querySelectorAll(".container");
+            items[0].classList.remove("container");
+            items[0].classList.add("container-fluid");
+            items[1].classList.remove("container");
+            items[1].classList.add("container-fluid");
+
+
+        });
+    })();
+
+    function confirmModal(message, callback) {
+        var confirmIndex = true;
+        $('#modal_confirm_dialog_body').html(message);
+        $('#modal_confirm_dialog').modal('show');
+        $('#confirm_cancel').on("click", function () {
+        if (confirmIndex) {
+            callback(false);
+            $('#modal_confirm_dialog').modal('hide');
+            confirmIndex = false;
+        }
+        });
+        $('#confirm_ok').on("click", function () {
+        if (confirmIndex) {
+            callback(true);
+            $('#modal_confirm_dialog').modal('hide');
+            confirmIndex = false;
+        }
+        });
+    }
+
+    function deleteImage(IdImage,imageName) {
+        
+        
+
+        confirmModal(`¿Estás seguro/a de que deseas eliminar la imagen?.`, function (confirm) {
+
+      if (confirm) {
+
+        console.log(IdImage);
+        const formData = new FormData();
+        formData.append('id', IdImage);
+        formData.append('ProductImageName', imageName);
+
+        fetch('/127e430e-ce09-4903-8b02-8e5ec9b24201',{
+            method: 'POST',
+            body: formData
+        }).then(response => {
+             if (!response.ok) {
+                    throw new Error('Network response was not ok');
+             }
+                return response.json();
+        }).then(data => {
+            
+            
+            Swal.fire({
+                  icon: "success",
+                  title: "Imagen eliminada",
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+
+            setInterval(() => {
+                location.reload();
+            }, 2000);
+        })
+        .catch((error) => {
+            console.error('Error:', error);
+            alert('Error al enviar el formulario');
+        });
+
+
+      }
+
+    });
+
+
+    
+
+
+
+    }
+
+</script>

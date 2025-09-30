@@ -1,0 +1,456 @@
+﻿@using static WebApplicationPlanta.Models.SystemTrazaModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<style>
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 60vh;
+	}
+	.breadcrumb {
+		background-color: transparent;
+	}
+</style>
+
+<div class="card">
+	<div class="card-body">
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a asp-controller="SystemTraza" asp-action="Index">TRAZABILIDAD</a></li>
+				<li class="breadcrumb-item active" aria-current="page">ESTATUS INSTRUCCIÓN</li>
+			</ol>
+		</nav>
+		<div class="row">
+			<div class="col-12 col-lg-12 pb-3">
+				<div class="input-group mb-3 input-group-sm">
+					<span class="input-group-text">DESDE</span>
+					<input type="date" class="form-control" id="datefrom" name="datefrom" value="@ViewBag.DateFrom"
+						aria-describedby="button-addon2" required>
+					<span class="input-group-text">HASTA</span>
+					<input type="date" class="form-control form-control-sm" id="dateto" name="dateto"
+						value="@ViewBag.DateTo" aria-describedby="datetoHelp" required>
+					<button type="button" class="btn btn-outline-primary " onclick="search()"
+						id="button-addon2"><i class="fa-solid fa-search"></i> BUSCAR</button>
+					<button type="button" class="btn btn-outline-primary " onclick="clean()"><i
+							class="fa-solid fa-broom"></i> LIMPIAR</button>
+					<a target="_blank" class="btn btn-outline-primary" asp-action="SystemTrazaAocsNew"><i
+							class="fa-solid fa-plus"></i> NUEVO</a>
+					<a target="_blank" class="btn btn-outline-primary" asp-action="SystemTrazaAocsAlmacenList"><i
+							class="fa-solid fa-plus"></i> ALMACÉN</a>
+					<button disabled id="btnEditarVarios"  target="_blank" class="btn btn-outline-primary" onclick="FormMultiUpdate()">
+						<i class="fa-solid fa-wrench"></i> EDITAR VARIOS</button>
+					
+					<a target="_blank" class="btn btn-outline-primary" asp-action="SystemTrazaAocsProductoList">
+						<i class="fa-solid fa-fish"></i> PRODUCTO</a>
+				</div>
+			</div>
+		</div>
+		@if (ViewBag.AocsLista.Count > 0)
+		{
+			<div class="row">
+				<div class="col">
+					<table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+						<thead>
+							<tr>
+								<th>EDITAR</th>
+								<th>FOLIO  SAP</th>
+								<th>ARCHIVO XML</th>
+								<th>VERSIÓN</th>
+								<th>CÓDIGO AUTORIZACIÓN </th>
+								<th>CLAVE CÓDIGO AUTORIZACIÓN</th>
+								<th>OBSERVACIÓN</th>
+								<th>FECHA CREACIÓN</th>
+								<th>REGISTRADO POR</th>
+								<th>FECHA ACTUALIZACIÓN </th>
+								<th>ACTUALIZADO POR</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach (SystemTrazaAocsDto x in ViewBag.AocsLista)
+							{
+								<tr id="row-@(x.AocsID)">
+
+									<td>
+									 <input class="form-check-input" type="checkbox" value="@(x.CodAut), @(x.CodAuntPass)" id="@(x.AocsID)">
+									 <button 
+									 	data-bs-toggle="offcanvas" data-bs-target="#offcanvasRightEditar"
+										aria-controls="offcanvasRight"
+										onclick="loadForm(@x.AocsID,'@(x.CodAut)','@(x.CodAuntPass)','@(x.Observacion1)')"
+										class="btn btn-outline-primary btn-sm"><i class="fa-regular fa-pen-to-square"></i>
+										@(x.AocsID) 
+									</button>
+									 </td>
+
+									<td id="myFolio" onclick="copyContent(this)">@(x.FolioSAP)</td>
+									<td>
+										<a class="btn btn-outline-primary btn-sm" asp-controller="SystemTraza"
+											asp-action="SystemTrazaAocsGetXML" asp-route-id="@(x.AocsID)"
+											asp-route-nombre="@(x.Archivo)">
+											@(x.Archivo)
+										</a>
+									</td>
+									<td>@(x.Version)</td>
+									<td>@(x.CodAut)</td>
+									<td>@(x.CodAuntPass)</td>
+									<td>@(x.Observacion1)</td>
+									<td>@(x.FechaCreacionFormatted)</td>
+									<td>@(x.RegistradoPor)</td>
+									<td>@(x.FechaActualizacionFormatted)</td>
+									<td>@(x.ActualizadoPor)</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+	</div>
+</div>
+
+
+<!--Modal Update-->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRightEditar" aria-labelledby="offcanvasRightLabelEdit">
+	<div class="offcanvas-header">
+		<h5 id="offcanvasRightLabelEdit"><strong>ACTUALIZAR AOCS</strong></h5>
+		<button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+	</div>
+	<div class="offcanvas-body">
+		<div class="mb-3">
+			<label for="input-aocs-id" class="form-label">AOCS</label>
+			<input type="text" class="form-control" id="input-aocs-id" readonly disabled>
+		</div>
+		<div class="mb-3">
+			<label for="input-aocs-codaut" class="form-label">CÓDIGO AUTORIZACIÓN</label>
+			<input type="text" class="form-control" id="input-aocs-codaut" >
+		</div>
+		<div class="mb-3">
+			<label for="input-aocs-clavecodaut" class="form-label">CLAVE CÓDIGO AUTORIZACIÓN</label>
+			<input type="text" class="form-control" id="input-aocs-clavecodaut">
+		</div>
+		<div class="mb-3">
+			<label for="input-aocs-observacion" class="form-label">OBSERVACIÓN</label>
+			<textarea class="form-control" id="input-aocs-observacion" rows="3"></textarea>
+		</div>
+		<div class="mb-3">
+			<button type="button" onclick="updateForm()" class="btn btn-primary"><i
+					class="fa-solid fa-save fa-fade"></i>
+				GUARDAR</button>
+		</div>
+	</div>
+</div>
+
+<!-- Modal Confirm-->
+<div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog"
+	aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="modal_confirm_dialog_label">
+					ACTUALIZAR AOCS
+				</h5>
+			</div>
+			<div class="modal-body">
+				<p id="modal_confirm_dialog_body"></p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+				<button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<!--Modal Multi Update -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRightEditarMulti" aria-labelledby="offcanvasRightLabelEdit">
+	<div class="offcanvas-header">
+		<h5 id="offcanvasRightLabelEdit"><strong>ACTUALIZAR AOCS</strong></h5>
+		<button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+	</div>
+	<div class="offcanvas-body">
+		<div class="mb-3">
+			<label for="input-multi-aocs-id" class="form-label">AOCS</label>
+			<input type="text" class="form-control" id="input-multi-aocs-id" readonly disabled>
+		</div>
+		<div class="mb-3">
+			<label for="input-multi-aocs-codaut" class="form-label">CÓDIGO AUTORIZACIÓN</label>
+			<input type="text" class="form-control" id="input-multi-aocs-codaut">
+		</div>
+		<div class="mb-3">
+			<label for="input-multi-aocs-clavecodaut" class="form-label">CLAVE CÓDIGO AUTORIZACIÓN</label>
+			<input type="text" class="form-control" id="input-multi-aocs-clavecodaut">
+		</div>
+		<div class="mb-3">
+			<button 
+				type="button" onclick="MultiupdateForm()" class="btn btn-primary"><i
+				class="fa-solid fa-save fa-fade"></i>
+				GUARDAR
+			</button>
+		</div>
+	</div>
+</div>
+
+<!-- Modal Confirm Multi Update-->
+<div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog"
+	aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="modal_confirm_dialog_label">
+					ACTUALIZAR AOCS
+				</h5>
+			</div>
+			<div class="modal-body">
+				<p id="modal_confirm_dialog_body"></p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+				<button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script>
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+			if ($('#myTable').length) {
+				$('#myTable').DataTable({
+					language: {
+						"url": "https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json"
+					},
+				});
+			}
+		});
+	})();
+</script>
+
+<script>
+
+		document.addEventListener("DOMContentLoaded", function(){
+		const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+		checkboxes.forEach(checkbox => {
+		checkbox.addEventListener('change', procesarSeleccionMultiple);
+		});
+});
+
+		function procesarSeleccionMultiple(){
+			
+			const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+
+			if(checkboxes.length > 1){
+				document.getElementById('btnEditarVarios').disabled = false;
+
+				let aocsIdSeleccionados = Array.from(checkboxes).map(checkbox => checkbox.id);
+
+				getBtnEditMulti(aocsIdSeleccionados.join(', '));
+
+			}else{
+				document.getElementById('btnEditarVarios').disabled = true;
+			}
+		}
+
+		function getBtnEditMulti(AocsId){
+			document.getElementById('input-multi-aocs-id').value = AocsId;
+		}
+
+
+		 function MultiupdateForm() {
+				
+				const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+				let aocsIdSeleccionados = Array.from(checkboxes).map(checkbox => checkbox.id);
+
+				getBtnEditMulti(aocsIdSeleccionados.join(', '));
+
+			confirModalMulti(`¿Estás seguro/a de que deseas actualizar los datos para AOCS <b>${document.getElementById('input-multi-aocs-id').value}</b>?.`, function (confirmMulti) {
+
+				if (confirmMulti) {
+
+					$.ajax({
+						url: "/6dd8bb90-7dc2-4e34-a5b2-81b2a9462f94",
+						type: "POST",
+						dataType: "json",
+						data: {
+							"AocsId": aocsIdSeleccionados,
+							"AocsCodaut": document.getElementById('input-multi-aocs-codaut').value,
+							"AocsClaveCodaut": document.getElementById('input-multi-aocs-clavecodaut').value,
+						},
+						success: function (resp) {
+
+							if (resp.estado == "ok") {
+
+								Swal.fire({
+									icon: "success",
+									title: "Aocs actualizado con éxito",
+									showConfirmButton: false,
+									timer: 1500
+								});
+
+								aocsIdSeleccionados.forEach(aocsIdSeleccionados => {
+
+								var row = document.getElementById('row-' + aocsIdSeleccionados);
+
+								if (row) {
+									row.cells[4].innerText = document.getElementById('input-multi-aocs-codaut').value;
+									row.cells[5].innerText = document.getElementById('input-multi-aocs-clavecodaut').value;
+									row.cells[9].innerText = "menos de un minuto atrás";
+									row.cells[10].innerText = "@ViewBag.User.UserName";
+								}
+
+								});							
+
+							} else {
+								console.log(resp);
+							}
+
+						},
+						error: function (jqXHR, textStatus, errorThrown) {
+							alert('Error - ' + errorThrown);
+						}
+					});
+				}
+			});
+		 }
+
+		 function confirModalMulti(message, callback) {
+		var confirmIndex = true;
+		$('#modal_confirm_dialog_body').html(message);
+		$('#modal_confirm_dialog').modal('show');
+		$('#confirm_cancel').on("click", function () {
+			if (confirmIndex) {
+				callback(false);
+				$('#modal_confirm_dialog').modal('hide');
+				confirmIndex = false;
+			}
+		});
+		$('#confirm_ok').on("click", function () {
+			if (confirmIndex) {
+				callback(true);
+				$('#modal_confirm_dialog').modal('hide');
+				confirmIndex = false;
+			}
+		});
+	}
+			
+</script>
+
+<script>
+	function FormMultiUpdate() {
+		$('#offcanvasRightEditarMulti').offcanvas('show');
+		}
+</script>
+
+<script>
+	var aocsIdSeleccionado = null;
+	function loadForm(aocsId, aocsCodaut, aocsClaveCodaut, aocsObservacion) {
+		aocsIdSeleccionado = aocsId;
+		document.getElementById('input-aocs-id').value = aocsId;
+		document.getElementById('input-aocs-codaut').value = aocsCodaut;
+		document.getElementById('input-aocs-clavecodaut').value = aocsClaveCodaut;
+		document.getElementById('input-aocs-observacion').value = aocsObservacion;
+	}
+	function search() {
+		location.href = `/daceaa79-316f-49e4-8f27-e2626746102a/${document.getElementById('datefrom').value}/${document.getElementById('dateto').value}`
+	}
+	function clean() {
+		location.href = `/daceaa79-316f-49e4-8f27-e2626746102a`
+	}
+	function updateForm() {
+
+		confirmModal(`¿Estás seguro/a de que deseas actualizar los datos para AOCS <b>${document.getElementById('input-aocs-id').value}</b>?.`, function (confirm) {
+
+			if (confirm) {
+
+				$.ajax({
+					url: "/0777a5e3-c633-47e7-afe0-90b0d847ca03",
+					type: "POST",
+					dataType: "json",
+					data: {
+						"AocsId": aocsIdSeleccionado,
+						"AocsCodaut": document.getElementById('input-aocs-codaut').value,
+						"AocsClaveCodaut": document.getElementById('input-aocs-clavecodaut').value,
+						"AocsObservacion": document.getElementById('input-aocs-observacion').value
+					},
+					success: function (resp) {
+
+						if (resp.estado == "ok") {
+
+							Swal.fire({
+								icon: "success",
+								title: "Aocs actualizado con éxito",
+								showConfirmButton: false,
+								timer: 1500
+							});
+
+							var row = document.getElementById('row-' + aocsIdSeleccionado);
+
+							if (row) {
+								row.cells[4].innerText = document.getElementById('input-aocs-codaut').value;
+								row.cells[5].innerText = document.getElementById('input-aocs-clavecodaut').value;
+								row.cells[6].innerText = document.getElementById('input-aocs-observacion').value;
+								row.cells[9].innerText = "menos de un minuto atrás";
+								row.cells[10].innerText = "@ViewBag.User.UserName";
+							}
+
+						} else {
+							console.log(resp);
+						}
+
+					},
+					error: function (jqXHR, textStatus, errorThrown) {
+						alert('Error - ' + errorThrown);
+					}
+				});
+			}
+		});
+
+	}
+	function confirmModal(message, callback) {
+		var confirmIndex = true;
+		$('#modal_confirm_dialog_body').html(message);
+		$('#modal_confirm_dialog').modal('show');
+		$('#confirm_cancel').on("click", function () {
+			if (confirmIndex) {
+				callback(false);
+				$('#modal_confirm_dialog').modal('hide');
+				confirmIndex = false;
+			}
+		});
+		$('#confirm_ok').on("click", function () {
+			if (confirmIndex) {
+				callback(true);
+				$('#modal_confirm_dialog').modal('hide');
+				confirmIndex = false;
+			}
+		});
+	}
+</script>
+
+<script>
+
+function copyContent(element) {
+
+	const folio = element.textContent;
+	const clipboard = document.createElement('textarea');
+	clipboard.value = folio;
+	clipboard.style.cssText = 'opacity: 0;';
+	document.body.appendChild(clipboard);
+	clipboard.select();
+	document.execCommand('copy');
+
+	Swal.fire({
+  			icon: "success",
+  			title:  `Folio ${folio} Copiado con exito!`,
+  			showConfirmButton: false,
+  			timer: 1500
+		});
+}
+</script>

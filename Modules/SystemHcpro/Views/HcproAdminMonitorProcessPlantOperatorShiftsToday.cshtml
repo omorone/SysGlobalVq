@@ -1,0 +1,269 @@
+@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+@using WebApplicationPlanta.Models
+@using static WebApplicationPlanta.Models.SystemHcproModel;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+	var Shifts = ViewBag.Sf as List<ProcessPlantOperatorShiftsDto>;
+
+	var Supervisores = Shifts.Where(x => !string.IsNullOrEmpty(x.Supervisor)).Select(x => x.Supervisor).Distinct().ToList();
+	var Grupos = Shifts.Select(x => x.OperatorGroupDescription).Distinct().ToList();
+}
+
+<style>
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 70vh;
+		min-width: 100%;
+	}
+
+	.breadcrumb {
+		background-color: transparent;
+	}
+</style>
+
+
+<div class="card">
+	<div class="card-body">
+
+		<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a asp-controller="SystemHcpro" asp-action="Index">HCPRO</a></li>
+				<li class="breadcrumb-item active" aria-current="page">ASIGNADOS/AS</li>
+			</ol>
+		</nav>
+
+
+		<table id="myTable" class="table table-bordered table-sm tableFixHead mt-3 table-hover">
+			<thead>
+				<tr>
+					<th>RUN</th>
+					<th>NOMBRES</th>
+					<th>APELLIDOS</th>
+					<th>GRUPO</th>
+					<th>CARGO</th>
+					<th>SUPERVISOR</th>
+					<th>INICIO DE TURNO</th>
+					<th>TÉRMINO DE TURNO</th>
+					<th>DESCRIPCIÓN DE TURNO</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+					@foreach (ProcessPlantOperatorShiftsDto item in Shifts)
+					{
+						<tr>
+
+							<td>@(item.OperatorIdentifier)</td>
+							<td>@(item.Name)</td>
+							<td>@(item.LastName)</td>
+							<td>@(item.OperatorGroupDescription)</td>
+							<td>@(item.PositionDescription)</td>
+							<td>@(item.Supervisor)</td>
+							<td>@(item.Begins.ToString("dd-MM-yyyy HH:mm:ss"))</td>
+							<td>@(item.Ends.ToString("dd-MM-yyyy HH:mm:ss"))</td>
+							<td>@(item.ShiftDisplay)</td>
+							<td>
+								<a class="btn btn-outline-primary btn-sm" asp-controller="SystemHcpro"
+									asp-action="HcproAdminMonitorProcessPlantOperatorPunchsTodayWithTime"
+									asp-route-id="@(item.OperatorIdentifier)" target="_blank" class="btn btn-link">
+									<i class="fa-regular fa-clock"></i>
+								</a>
+
+								<button 
+								data-bs-toggle="offcanvas" 
+								data-bs-target="#offcanvasRightUpdate" 
+                                aria-controls="offcanvasRightUpdate"
+                                onclick="updateAlmacenes('@item.OperatorIdentifier','@(item.Name) @(item.LastName)','@(item.Supervisor)','@(item.OperatorGroupDescription)')"
+                                class="btn btn-outline-primary btn-sm">
+                                
+								<!--<i class="fa-solid fa-pen-to-square"></i>-->
+								<i class="fa-regular fa-edit"></i>
+
+								</button>
+
+
+							</td>
+						</tr>
+
+					}
+			</tbody>
+		</table>
+			
+
+
+	</div>
+</div>
+
+
+<!-- Modal para actualizar asignación  -->
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRightUpdate" aria-labelledby="offcanvasRightLabelUpdate">
+    <div class="offcanvas-header">
+        <h5 id="offcanvasRightLabelUpdate"><strong>ACTUALIZAR ASIGNACIÓN</strong></h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        
+		<div class="mb-3">
+            <label for="input-hcpro-runUpdate" class="form-label"><b>RUN</b></label>
+            <input type="text" class="form-control" id="input-hcpro-runUpdate" readonly disabled>
+        </div>
+
+		<div class="mb-3">
+            <label for="input-hcpro-nombreUpdate" class="form-label"><b>NOMBRE</b></label>
+            <input type="text" class="form-control" id="input-hcpro-nombreUpdate" readonly disabled>
+        </div>
+
+        <div class="mb-3">
+            <label for="input-hcpro-supervisorUpdate" class="form-label"><b>SUPERVISOR</b></label>
+            <select class="form-control form-control-sm" id="input-hcpro-supervisorUpdate" name="input-hcpro-supervisorUpdate" required>
+				<option value="" disabled>Seleccionar Supervisor</option>
+				@foreach (var supervisor in Supervisores.OrderBy(x => x))
+				{
+					<option value="@(supervisor)">@(supervisor)</option>
+				}
+			</select>
+        </div>
+
+        <div class="mb-3">
+            <label for="input-hcpro-grupoUpdate" class="form-label"><b>GRUPO</b></label>
+            <select class="form-control form-control-sm" id="input-hcpro-grupoUpdate" name="input-hcpro-grupoUpdate" required>
+				<option value="">Seleccionar Grupo</option>
+				@foreach (var grupo in Grupos.OrderBy(x => x))
+				{
+					<option value="@(grupo)">@(grupo)</option>
+				}
+			</select>
+        </div>
+        
+        
+        <div class="mb-3">
+            <button type="button" onclick="saveUpdateAsignación()" class="btn btn-primary">
+                <i class="fa-solid fa-save"></i> GUARDAR
+            </button>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+<script>
+
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+
+			var table = new DataTable('#myTable', {
+				language: {
+					url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+				},
+			});
+
+		});
+
+	})();
+
+	//Func de actualización
+    function updateAlmacenes(OperatorIdentifier, OperatorName, Supervisor, Grupo) {
+
+        //operatorTarget = OperatorIdentifier;
+        document.getElementById("input-hcpro-runUpdate").value = OperatorIdentifier;
+        document.getElementById("input-hcpro-nombreUpdate").value = OperatorName;
+        document.getElementById("input-hcpro-supervisorUpdate").value = Supervisor;
+        document.getElementById("input-hcpro-grupoUpdate").value = Grupo;
+
+		console.log(`${OperatorIdentifier} ${OperatorName} ${Supervisor} ${Grupo}`);
+     
+    }
+
+
+	function clean(){
+        location.reload();
+    }
+	
+
+	function saveUpdateAsignación(){
+
+		const Supervisor = document.getElementById("input-hcpro-supervisorUpdate").value;
+		const Grupo = document.getElementById("input-hcpro-grupoUpdate").value;
+
+		console.log("sup",Supervisor);
+		console.log("grupo",Grupo);
+
+		if (!Supervisor || !Grupo) {
+			Swal.fire({
+				icon: 'error',
+				title: 'Error',
+				text: 'Supervisor y Grupo no pueden estar vacíos.',
+			});
+			return;
+		}
+
+        Swal.fire({
+            title: `¿Estás seguro/a de guardar asignación para  <b>${document.getElementById("input-hcpro-nombreUpdate").value}</b>?`,
+            showDenyButton: true,
+            showCancelButton: false,
+            confirmButtonText: "Guardar",
+            denyButtonText: `No Guardar`
+        }).then((result) => {
+
+            if (result.isConfirmed) {
+
+                Swal.fire({
+                    title: 'GUARDANDO',
+                    html: 'Espere un momento...',
+                    showConfirmButton: false,
+                });
+
+                $.ajax({
+                    url: "/baae91dd-eae8-4d04-9e5e-d4cb8701fc79",
+                    type: "POST",
+                    dateType: "json",
+                    data: {
+                        "Identificador": document.querySelector("#input-hcpro-runUpdate").value,
+                        "Supervisor": document.querySelector("#input-hcpro-supervisorUpdate").value,
+                        "Grupo": document.querySelector("#input-hcpro-grupoUpdate").value
+                    },
+                    success: function (resp) {
+
+                        if (resp.estado == "ok") {
+                            Swal.fire({
+                                icon:"success",
+                                title:"La asignación aplicada.",
+                                showConfirmButton:false,
+                                timer:1500
+                            });
+
+                            setInterval(clean, 2000);
+                            
+                        } else {
+                            Swal.fire(
+                                'Error!',
+                                'Ha ocurrido un error en la asignación.',
+                                'error'
+                            )
+                        }
+                    }
+                });
+            }
+        })
+    }
+
+
+
+</script>

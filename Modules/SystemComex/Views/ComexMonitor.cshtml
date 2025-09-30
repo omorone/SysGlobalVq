@@ -1,0 +1,399 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<div class="row">
+    <div class="col-lg-6 offset-lg-3">
+        <!--Sección-->
+        <div class="card mb-4">
+            <div class="card-body">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-controller="Main" asp-action="Index">Inicio</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><a asp-controller="SystemComex" asp-action="Index">Comex</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Monitor</li>
+                    </ol>
+                </nav>
+                <div class="row">
+                    <div class="col-12">
+                        <form name="formEstandar" class="needs-validation" novalidate id="formEstandar">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label for="entregas" class="small" id="entregas_label">Ingresar números de entregas separados por línea</label>
+                                        <textarea class="form-control" id="entregas" name="entregas" rows="3" required></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 pt-4">
+                                <div class="input-group">
+                                    <button id="myButton" class="btn btn-outline-primary">BUSCAR</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-12">
+                        <div id="cant-entregas"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="row">
+                    <div class="col-12">
+
+                        <div class="cantidadsegundos"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row resultado" style="display:none;">
+    <div class="col-12">
+        <div class="card">
+            <table class="table table-bordered table-sm tableFixHead" id="table1">
+                <thead>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+document.addEventListener("DOMContentLoaded", (even) => {
+
+
+    
+});
+
+</script>
+
+
+<script>
+
+var _entregas = [];
+
+
+	(function () {
+		'use strict';
+        window.addEventListener('load', function() {
+            let items = document.querySelectorAll('.container');
+            items[0].classList.remove('container');
+            items[0].classList.add('container-fluid');
+            items[1].classList.remove('container');
+            items[1].classList.add('container-fluid');
+
+
+            $("#myInput").on("keyup", function() {
+                var value = $(this).val().toLowerCase();
+                $("table>tbody>tr").filter(function() {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+            });
+
+            
+
+            // buscar 
+            $("#myButton").on("click", () => {
+
+                var segundos = 0;
+
+                $(".resultado").css({ "display": "none" });
+                
+                $("table>thead").html("");
+                $("table>tbody").html("");
+
+                try {
+                   
+                    const entregas_ = $("#entregas").val();
+
+                    if(entregas_){
+
+                    var entregass = entregas_.split('\n');
+                    
+                    var segundosON = setInterval(function(){         
+                        
+                        if (segundos > 100){
+                          segundos = 0;
+                        }
+                     
+                         $(".progress").html(`<div class="progress-bar progress-bar-striped  progress-bar-animated" role="progressbar" style="width: ${segundos}%" aria-valuenow="${segundos}" aria-valuemin="0" aria-valuemax="100">${segundos}%</div>`);
+                         $(".cantidadsegundos").html(`<div class="">${segundos} segundos</div>`);
+                        segundos++;
+                     }, 1000);
+
+                    $.ajax({
+                        url: "/f74eb61a-1911-4317-a0ad-5a57e6bccbbc",
+						type: "POST",
+						dataType: "json",
+                        data: { jsonEntregas: entregass.join(',') },
+                        success: function(resp) {
+                            
+                            //console.log(resp);
+                            
+                            clearTimeout(segundosON);
+
+                            $('').appendTo($('#cant-registros'));
+
+                            if (resp.estado == "ok") {
+
+                           
+                                _entregas = JSON.parse(resp.data);
+
+                                console.log(_entregas);
+                                
+                                if (_entregas.length > 0) {
+                                   
+                                    let _entregas_arr = [];
+
+                                    _entregas.map((value,index)=>{
+
+                                    let e ={
+                                            'Entrega': parseInt(value.ENTREGA),
+                                            'Pedido':value.PEDIDO,
+                                            'PO Cliente': value.POCLIENTE,
+                                            'Pedido Clase':value.PEDIDOCLASE,
+                                            'Pedido Estado': value.PEDIDOESTADODES,
+                                            'Entrega Clase': value.ENTREGACLASE,
+                                            'Entrega Estado': value.ENTREGASESTADODES,
+                                            'Conservación': value.CONSERVACION,
+                                            'Centro': value.CENTRO,
+                                            'Cliente': value.CLIENTE,
+                                            'Cliente Nombre': value.CLIENTENOMBRE,
+                                            'F. Creacion Pedido': value.FECHACREACIONPEDIDO,
+                                            'F. Creación Entrega': value.FECHACREACIONENTREGA,
+                                            'F. Contabilización Entrega': value.FECHACONTABENTREGA,
+                                            'F. Factura': value.FECHAFACTURA,
+                                            'Transporte':value.TRANSPORTE,
+                                            'ETA':value.ETA,
+                                            'ETD':value.ETD,
+                                            'Fecha Recepcion Certificado': value.FECHARECEPCIONCERTIFICADO,
+                                            'F. Envio Draft': value.FECHAENVIODRAFT,
+                                            'F. Envio Full Set': value.FECHAENVIOFULLSET,
+                                            'F. Envio Originales DHL': value.FECHAENVIOORIGINALESDHL,
+                                            'F. V°B° Cliente': value.FECHAVBCLIENTE,
+                                            'F. Subida Documentos': value.FECHASUBIDADOCU,
+                                            'Neppex':value.NEPPEX,
+                                            'BL':value.BL,
+                                            'AWB':value.AWB,
+                                            'CRT':value.CRT,
+                                            'CodeAut':value.CODEAUT,
+                                            'Aocs':value.AOCS,
+                                            'Dec. Jurada': value.DECLARACIONJURADA,
+                                            'Total Dias Draft': value.TOTALDIASDRAFT,
+                                            'Total Dias Full Set': value.TOTALDIASFULLSET,
+                                            'Total Dias BL AWB/CRT': value.TOTAL_DIAS_BL,
+                                            'KPI Full Set': value.KPI_FULL_SET,
+                                            'Indicador Entrega': value.INDICADOR_ENTREGA,
+                                            'Factura SAP': value.FACTURA,
+                                            'Factura SII': value.FACTURATRUBUTARIA,
+                                            'Transporte Terrestre': value.TRANSPORTENACTERRESTRE,
+                                            'Agente de Carga': value.AGENTEDECARGADES,
+                                            'Naviera': value.NAVIERA,
+                                            'Material Cod.': value.MATERIAL,
+                                            'Material': value.MATERIALDES,
+                                            'Lote': value.LOTE,
+                                            'Especie': value.ESPECIE,
+                                            'Producto': value.PRODUCTO,
+                                            'Envase': value.ENVASE,
+                                            'Calidad': value.CALIDAD,
+                                            'Calibre': value.CALIBRE,
+                                            'Centro Cultivo': value.CENTROCULTIVO,
+                                            'Jaula': value.JAULA,
+                                            'Kilos': parseFloat(value.KILOS.replace(",", ".")),
+                                            'Modalidad Venta': value.MODALIDADVENTA,
+                                            'Precio': parseFloat(value.PRECIO.replace(",", ".")),
+                                            'Correlativo Interno': value.CORRELATIVOINTERNO,
+                                            'Empresa Seguro': value.EMPRESADESEGURODES,
+                                            'Booking': value.BOOKING,
+                                            'Guia Despacho': value.GUIADESPACHO,
+                                            'Guia Despacho Fecha': value.GUIADESPACHOFECHA, 
+                                            'AOCS: Solicitante': value.AOCSSOLICITANTE,
+                                            'AOCS: Empresa Origen': value.AOCSEMPRESAORIGEN,
+                                            'AOCS: Elaborador': value.AOCSELABORADOR,
+                                            'AOCS: País': value.AOCSPAIS,
+                                            'Motonave': value.MOTONAVE,
+                                            'Contenedor': value.CONTENEDOR,
+                                            'Sello': value.SELLO,
+                                            'Destino Carga': value.DESTINOCARGA,
+                                            'Mercado': value.MERCADO,
+                                            'DUS': value.DUS,
+                                            'Aduana Salida': value.ADUANASALIDADES,
+                                            'Requiere Certificado': value.REQUIERECERTIFICADO,
+                                            'Nro Certificado': value.CERTIFICADONUMERO,
+                                            'Pais': value.PAIS,
+                                            'Fecha Real Exp.': value.FECHAREALEXP
+                                            }
+
+                                            _entregas_arr.push(e);
+
+                                        });
+
+                                        const filename = `MONITOR_COMEX_ENTREGAS.xlsx`;
+
+                                        var wb = XLSX.utils.book_new();
+
+                                        const ws = XLSX.utils.json_to_sheet(_entregas_arr);
+                                        let contador = 2;
+                                         _entregas_arr.forEach((x, i) => {
+                                            ws[`A${contador}`].z = '0';
+                                            ws[`L${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`M${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`N${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`O${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`Q${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`R${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`S${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`T${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`U${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`V${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`W${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`X${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`AZ${contador}`].z = '_(* #,##0.0000_);_(* \\(#,##0.0000\\);_(* "-"??_);_(@@_)';
+                                            ws[`BB${contador}`].z = '_(* #,##0.0000_);_(* \\(#,##0.0000\\);_(* "-"??_);_(@@_)';
+                                            ws[`BG${contador}`].z = 'dd-mm-yyyy';
+                                            ws[`BV${contador}`].z = 'dd-mm-yyyy';
+                                            contador++;
+                                        })
+
+                                        ws["!cols"] = [
+
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Entrega'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Pedido'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['PO Cliente'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Pedido Clase'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Pedido Estado'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Entrega Clase'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Entrega Estado'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Conservación'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Centro'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Cliente'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Cliente Nombre'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['F. Creacion Pedido'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['F. Creación Entrega'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['F. Contabilización Entrega'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['F. Factura'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Transporte'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['ETA'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['ETD'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Fecha Recepcion Certificado'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['F. Envio Draft'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['F. Envio Full Set'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['F. Envio Originales DHL'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['F. V°B° Cliente'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['F. Subida Documentos'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Neppex'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['BL'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['AWB'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['CRT'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['CodeAut'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Aocs'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Dec. Jurada'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Total Dias Draft'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Total Dias Full Set'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Total Dias BL AWB/CRT'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['KPI Full Set'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Indicador Entrega'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Factura SAP'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Factura SII'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Transporte Terrestre'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Agente de Carga'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Naviera'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Material Cod.'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Material'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Lote'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Especie'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Producto'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Envase'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Calidad'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Calibre'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Centro Cultivo'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Jaula'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Kilos'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Modalidad Venta'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Precio'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Correlativo Interno'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Empresa Seguro'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Booking'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Guia Despacho'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Guia Despacho Fecha'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['AOCS: Solicitante'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['AOCS: Empresa Origen'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['AOCS: Elaborador'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['AOCS: País'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Motonave'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Contenedor'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Sello'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Destino Carga'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Mercado'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['DUS'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Aduana Salida'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Requiere Certificado'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Nro Certificado'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Pais'].toString().length), 10) },
+                                            { wch: _entregas_arr.reduce((w, r) => Math.max(w, r['Fecha Real Exp.'].toString().length), 10) },
+                                        ];
+
+                                        XLSX.utils.book_append_sheet(wb, ws, `MONITOR_COMEX_ENTREGAS`);
+
+                                        if (!wb.Props) wb.Props = {};
+                                        wb.Props.Author = "SysglobalVQ";
+
+                                        XLSX.writeFile(wb, filename);
+                                
+                                }
+
+                            } else if (resp.estado == "error") {
+                                
+                                $(`<div class="col-12 pt-3"><div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                <strong>${resp.data} ${resp.estado}</strong>
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                                </div></div>`).appendTo( $('#cant-entregas'));
+
+                            }
+                        },
+                        error: function(jqXHR, textStatus, errorThrown) {
+                           
+                           clearTimeout(segundosON);
+
+                           $(".progress").css({ "display": "none" });
+							$(`<div class="col-12 pt-3"><div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                <strong>${textStatus} ${errorThrown}</strong>
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                                </div></div>`).appendTo( $('#cant-entregas'));
+                        }
+                    })
+                    }else{
+                        $(`<div class="col-12 pt-3">
+                            <div class="alert alert-warning alert-dismissible" role="alert">
+                                <div>ingresar entregas para buscar</div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            </div>`).appendTo($('#cant-entregas'));
+                    }
+                    return false;
+                } catch (e) {
+                    console.log("excepción", e);
+                }
+            });
+		});
+	})();
+
+
+    function exportToXLSX() {
+        TableToExcel.convert(document.getElementById("table1"), {
+          name: "sysglobalultimate-comex-monitor.xlsx",
+          sheet: {
+            name: "Sheet"
+          }
+        });
+        return false;
+    }
+
+</script>
+
+

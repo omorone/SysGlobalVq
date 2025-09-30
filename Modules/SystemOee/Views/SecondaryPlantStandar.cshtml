@@ -1,0 +1,697 @@
+﻿
+<style>
+
+    .breadcrumb {
+        background-color: transparent;
+    }
+</style>
+
+<form name="formEstandar" class="needs-validation" novalidate id="formEstandar">
+    <div class="card">
+        <div class="card-body">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="SystemOee" asp-action="Index">OEE</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">SECUNDARIA</li>
+                    <li class="breadcrumb-item active" aria-current="page">ESTÁNDAR</li>
+                 
+                </ol>
+            </nav>
+
+            
+    <div class="row">
+
+        <div class="col-lg-3">
+                    <!--Sección-->
+                    <div class="card mb-4 box-shadow pb-3">
+                        <div class="card-header" id="seccion_description">Sección</div>
+                        <div class="card-body">
+                            @foreach (KeyValuePair<int, string> seccion in @ViewBag.Secciones)
+                            {
+                                <div class="form-check form-switch">
+                                    <input 
+                                    type="radio"
+                                    id="seccion_@(seccion.Key)"
+                                    name="seccion_seccion"
+                                    value="@(seccion.Key)"
+                                    class="form-check-input"
+                                    required>
+                                    <label 
+                                    class="custom-control-label small"
+                                    for="seccion_@(seccion.Key)"
+                                    id="seccion_@(seccion.Key)_label">@seccion.Value</label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                   
+                    <!--Turno-->
+                    <div class="card mb-4 box-shadow pb-3">
+                        <div class="card-header" id="turno_description">Turno</div>
+                        <div class="card-body">
+                            @foreach (KeyValuePair<string, string> turno in @ViewBag.Turnos)
+                            {
+                                <div class="form-check form-switch">
+                                    <input 
+                                    type="radio"
+                                    id="turno_@(turno.Key)"
+                                    name="turno_turno"
+                                    value="@(turno.Key)"
+                                    class="form-check-input"
+                                    required>
+                                    <label 
+                                    class="custom-control-label small" 
+                                    for="turno_@(turno.Key)"
+                                    id="turno_@(turno.Key)_label">@turno.Value</label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                  
+                    <!--Velocidad de la línea-->
+                    <div class="card mb-4 box-shadow pb-3">
+                        <div class="card-header" id="vl_description">Velocidad de Línea</div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="vl_vc" class="small" id="vl_vc_label">Velocidad Catálogo (Uni/Min)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" class="form-control form-control-sm" id="vl_vc" name="vl_vc"
+                                               aria-describedby="vl_vcHelp" placeholder="valor" required>
+                                    </div>
+                                </div>
+                                <div class="col-8">
+                                    <label for="vl_vn" class="small" id="vl_vn_label">Velocidad Nominal (Uni/Min)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" min="0" class="form-control" id="vl_vn" name="vl_vn"
+                                               aria-describedby="vl_vnHelp" placeholder="valor" required>
+                                    </div>
+                                </div>
+                                <div class="col-8">
+                                    <label for="vl_tc" class="small" id="vl_tc_label">Tiempo de Ciclo (Uni/Min)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" class="form-control" id="vl_tc" name="vl_tc"
+                                               aria-describedby="vl_tcHelp" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-8">
+                                    <label for="vl_p" class="small" id="vl_p_label">Porcentaje</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" min="0" class="form-control" id="vl_p" name="vl_p"
+                                               aria-describedby="vl_pHelp" placeholder="valor" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+           
+                <div class="col-lg-3">
+                    <!--Mano de Obra Asociada-->
+            <div class="card mb-4 box-shadow pb-3">
+                <div class="card-header" id="moa_description">Mano de Obra Asociada</div>
+                <div class="card-body">
+                    @foreach (KeyValuePair<string, string> mdoa in @ViewBag.ManoDeObraAsociada)
+                    {
+                        <div class="row">
+                            <div class="col-8">
+                                <label for="@(mdoa.Key)" class="small" id="moa_@(mdoa.Key)_label">@(mdoa.Key) @(mdoa.Value)</label>
+                            </div>
+                            <div class="col-4">
+                                <div class="input-group input-group-sm ">
+                                    <input type="number" min="0" step="0.1" class="form-control moa_" id="moa_@(mdoa.Key)"
+                                    name="moa_@(mdoa.Key)" aria-describedby="@(mdoa.Key)Help" placeholder="valor"
+                                    required>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <div class="row">
+                        <div class="col-8">
+                            <label for="moa_total" class="small"></label>
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group input-group-sm ">
+                                <input type="number" min="0" step="0.1" class="form-control" id="moa_total"
+                                    name="moa_total" aria-describedby="moa_totalHelp" placeholder="valor" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+
+                </div>
+        <div class="col-lg-3">
+            
+            <!--Paros programados-->
+            <div class="card mb-4 box-shadow ">
+                <div class="card-header" id="pp_description">Paros Programados</div>
+                <div class="card-body">
+                    <div id="pp_container">
+                        @foreach (KeyValuePair<string, string> paro in @ViewBag.ParosProgramados)
+                        {
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="@(paro.Key)" class="small" id="pp_@(paro.Key)_label">@(paro.Key) @(paro.Value)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" min="0" class="form-control pp_" id="pp_@(paro.Key)"
+                                        name="pp_@(paro.Key)" aria-describedby="pp_@(paro.Key)Help" placeholder="valor"
+                                        required>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="row">
+                        <div class="col-8">
+                            <label for="pp_total" class="small"><b></b></label>
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group input-group-sm ">
+                                <input type="number" min="0" class="form-control" id="pp_total" name="pp_total"
+                                    aria-describedby="pp_totalHelp" placeholder="valor" readonly>
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">min</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="row">
+                        <div class="col-12 text-right ">
+                            <a data-bs-toggle="modal" data-bs-target="#modalAddpp" class="btn btn-link btn-sm"
+                                >Agregar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+           
+        </div>
+                <div class="col-lg-3">
+
+                    <!--Rendimiento objetivo de la línea-->
+                    <div class="card mb-4 box-shadow pb-3">
+                        <div class="card-header" id="rol_description">Rendimiento Objetivo Línea</div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="rol_mtt" class="small" id="rol_mtt_label">Minutos Totales Turno (7,5hr)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" min="0" step="0.1" class="form-control" id="rol_mtt" name="rol_mtt"
+                                               aria-describedby="rol_mttHlp" placeholder="valor" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="rol_mttm" class="small" id="rol_mttm_label">Minutos Totales Turno (minutos)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" min="0" class="form-control" id="rol_mttm" name="rol_mttm"
+                                               aria-describedby="rol_mttmHelp" placeholder="valor" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="rol_mep" class="small" id="rol_mep_label">
+                                        Minutos Efectivos de Producción
+                                    </label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" min="0" class="form-control" id="rol_mep" name="rol_mep"
+                                               aria-describedby="rol_mepHelp" placeholder="" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="rol_pe" class="small" id="rol_pe_label">Peformance</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" min="0" class="form-control" id="rol_pe" name="rol_pe"
+                                               aria-describedby="rol_peHelp" placeholder="" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="rol_eompe" class="small" id="rol_eompe_label">Eficiencia Objetivo (min pedida de eficiencia)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" min="0" class="form-control" id="rol_eompe" name="rol_eompe"
+                                               aria-describedby="rol_eompeHelp" placeholder="valor" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="rol_eompep" class="small" id="rol_eompep_label">Eficiencia Objetivo (min pedida de eficiencia) %</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" min="0" class="form-control" id="rol_eompep" name="rol_eompep"
+                                               aria-describedby="rol_eompepHelp" placeholder="valor" readonly>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="rol_eomep" class="small" id="rol_eomep_label">
+                                        Eficiencia Objetivo (min efectivos a producción)
+                                    </label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" min="0" class="form-control" id="rol_eomep" name="rol_eomep"
+                                               aria-describedby="rol_eomepHelp" placeholder="valor" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="rol_pet" class="small" id="rol_pet_label">Producción Estimada por Turno</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" min="0" class="form-control" id="rol_pet" name="rol_pet"
+                                               aria-describedby="rol_petHelp" placeholder="valor" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="rol_peh" class="small" id="rol_peh_label">Producción Estimada Hora (uni/Hr)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" min="0" class="form-control" id="rol_peh" name="rol_peh"
+                                               aria-describedby="rol_pehHelp" placeholder="valor" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="rol_pop" class="small" id="rol_pop_label">Productividad Objetivo por Persona (uni/Hr)</label>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm ">
+                                        <input type="number" min="0" class="form-control" id="rol_pop" name="rol_pop"
+                                               aria-describedby="rol_popHelp" placeholder="valor" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+    </div>
+    <div class="row">
+                <div class="text-right col-12">
+                    <button type="submit" class="btn btn-primary btn-sm" id="btnSubmit">Guardar</button>
+                </div>
+    </div>
+
+
+
+
+        </div>
+    </div>
+
+
+</form>
+
+<!--Modal nuevo paro programado-->
+<div class="modal fade" id="modalAddpp" tabindex="-1" role="dialog" aria-labelledby="modalAddpp"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalAddppLabel">Agregar</h5>
+               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12">
+                        <label for="ppAdd" class="small">Paro Programado</label>
+                        <div class="input-group input-group-sm ">
+                            <input type="text" class="form-control" id="pp_add_inp" name="pp_add_inp"
+                                aria-describedby="ppAddInpHelp" placeholder="valor">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-sm" id="btn_pp_add">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirm-->
+<div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog"
+    aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal_confirm_dialog_label">
+                    Estándar
+                </h5>
+               
+            </div>
+            <div class="modal-body">
+                <p id="modal_confirm_dialog_body"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+  <!--toast message-->
+        <div class="toast-container position-fixed bottom-0 end-0 p-3">
+          <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+              <!--<img src="/img/logo.jpg" class="rounded me-2" alt="...">-->
+              <strong class="me-auto">Registro de Estándar</strong>
+              <small>0 mins atrás</small>
+              <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toast-body">
+              Hello, world! This is a toast message.
+            </div>
+          </div>
+        </div>
+
+<script type="text/javascript">
+
+    document.addEventListener("DOMContentLoaded", (even) => {
+
+        // Velocidad de línea
+        const vl_vc = $("#vl_vc"); //val()
+        const vl_vn = $("#vl_vn"); // val()
+        const vl_tc = $("#vl_tc"); // val()
+        const vl_p = $("#vl_p"); // val()
+        // Paros Programados
+        var pp_ = $(".pp_"); // array[]
+        const pp_total = $("#pp_total"); // val()
+        //  Rendimiento Objetivo Línea
+        const rol_mtt = $("#rol_mtt");
+        const rol_mttm = $("#rol_mttm");
+        const rol_mep = $("#rol_mep");
+        const rol_pe = $("#rol_pe");
+        const rol_eompe = $("#rol_eompe");
+        const rol_eompep = $("#rol_eompep");
+        const rol_eomep = $("#rol_eomep");
+        const rol_pet = $("#rol_pet");
+        const rol_peh = $("#rol_peh");
+        const rol_pop = $("#rol_pop");
+
+        // Mano de obra asociada
+        const moa_ = $(".moa_"); // array[]
+        const moa_total = $("#moa_total"); // val()
+
+        // Velocidad de línea
+        $("#vl_vc, #vl_vn").on("change keyup", () => {
+            vl_tc.val(vl_vn.val() > 0 ? (1 / vl_vn.val()).toFixed(4) : "");
+            vl_p.val(vl_vc.val() > 0 && vl_vn.val() > 0 ? ((vl_vn.val() / vl_vc.val()) * 100).toFixed(0) : "");
+            rol_mtt.trigger("change");
+
+        });
+        // Paros programados
+        pp_.on("change keyup", () => {
+            let suma = 0;
+            pp_.map((x, i) => {
+                suma = suma + Number(i.value);
+            })
+            pp_total.val(suma);
+            rol_mtt.trigger("change");
+        });
+        //  Rendimiento Objetivo Línea
+        rol_mtt.on("change keyup", () => {
+            rol_mttm.val(rol_mtt.val() > 0 ? (60 * rol_mtt.val()) : "");
+            rol_mep.val(rol_mtt.val() > 0 && (pp_total.val()) > 0 ? rol_mttm.val() - pp_total.val() : 0);
+            rol_pe.val(rol_mtt.val() > 0 && rol_mep.val() > 0 ? Math.round(((rol_mep.val() / rol_mttm.val()) * 100), 0) : 0);
+            rol_eompe.trigger("change");
+        });
+        rol_eompe.on("change keyup", () => {
+            rol_eompep.val(rol_eompe.val() > 0 && rol_mep.val() > 0 ? (100 % -rol_eompe.val()) * rol_mep.val() : "");
+            rol_eomep.val(rol_eompe.val() > 0 && rol_mep.val() > 0 ? (rol_eompe.val() / 100) * rol_mep.val() : 0);
+            rol_pet.val(rol_eomep.val() > 0 && vl_vn.val() > 0 ? rol_eomep.val() * vl_vn.val() : 0);
+            rol_peh.val(rol_pet.val() > 0 && rol_mtt.val() > 0 ? Math.round(rol_pet.val() / rol_mtt.val()) : 0);
+            rol_pop.val(rol_peh.val() > 0 && moa_total.val() > 0 ? Math.round(rol_peh.val() / moa_total.val()) : 0);
+        });
+        // Mano de obra asociada
+        moa_.on("change keyup", () => {
+            let suma = 0;
+            moa_.map((x, i) => {
+                suma = (suma + Number(i.value));
+            })
+            moa_total.val(Math.round(suma, 0));
+            rol_mtt.trigger("change");
+        });
+
+        // Agregar nuevo paro programado
+        const pp_btn_add = $("#btn_pp_add");
+        pp_btn_add.on("click", () => {
+            //
+            const pp_new = $("#pp_add_inp");
+            const pp_container = $("#pp_container");
+            const pp_new_id = `${(pp_.length + 1)}`;
+            const pp_new_name = pp_new.val();
+            if (pp_new_name.trim().length > 0) {
+                let existe = false;
+
+                for (var i = 0; i < pp_.length; i++) {
+                    const nombre = $(`#pp_${(i + 1)}_label`).html();
+                    const nombreClean = nombre.substring(2, nombre.length);
+                    if (nombreClean.trim() == pp_new_name.trim()) {
+                        // console.log("nombre existe", pp_[i].name, nombre.substring(2, nombre.length));
+                        existe = true;
+                        break;
+                    }
+                }
+                var msg ="";
+                if (existe == false) {
+                    $(`<div class="row">
+                        <div class="col-8">
+                            <label for="pp_${pp_new_id}" class="small" id="pp_${pp_new_id}_label">${pp_new_id} ${pp_new_name}</label>
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group input-group-sm">
+                                <input type="number"
+                                    min="0"
+                                    class="form-control pp_"
+                                    id="pp_${pp_new_id}"
+                                    name="pp_${pp_new_id}"
+                                    aria-describedby="pp_${pp_new_id}Help"
+                                    placeholder="valor">
+
+                            </div>
+                        </div>
+                    </div>
+                    `).appendTo(pp_container);
+
+                    // registrar en dom
+                    pp_ = $(".pp_");
+                    pp_.on("change keyup", () => {
+                        let suma = 0;
+                        pp_.map((x, i) => {
+                            suma = suma + Number(i.value);
+                        });
+                        pp_total.val(suma);
+                        rol_mtt.trigger("change");
+                    });
+
+                   msg = "Paro programado registrado";
+                    pp_new.val("");
+                } else {
+                    msg ="El paro programado existe";
+                }
+
+                 const ToastMessage = document.getElementById('toast-body');
+                const toastLiveExample = document.getElementById('liveToast');
+                const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+                ToastMessage.innerHTML = `${msg}`;
+                toastBootstrap.show();
+
+            }
+        });
+    });
+
+</script>
+<script>
+
+    function confirmModal(message, callback) {
+        var confirmIndex = true;
+        $('#modal_confirm_dialog_body').html(message);
+        $('#modal_confirm_dialog').modal('show');
+        $('#confirm_cancel').on("click", function () {
+            if (confirmIndex) {
+                callback(false);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+        $('#confirm_ok').on("click", function () {
+            if (confirmIndex) {
+                callback(true);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+    }
+
+
+    (function () {
+        'use strict';
+        window.addEventListener('load', function () {
+            var forms = document.getElementsByClassName('needs-validation');
+            var validation = Array.prototype.filter.call(forms, function (form) {
+                form.addEventListener('submit', function (event) {
+
+                    if (form.checkValidity() === false) {
+                    
+                    const ToastMessage = document.getElementById('toast-body');
+                    const toastLiveExample = document.getElementById('liveToast');
+                    const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+                    ToastMessage.innerHTML = `Es necesario registrar algunos datos`;
+           
+                    toastBootstrap.show();
+
+                    form.classList.add('was-validated');
+                    
+                    } else {
+                       
+                        confirmModal("Está seguro/a que desea guardar ?", function (confirm) {
+
+                            if (confirm) {
+                                try {
+
+                                    const formS = document.formEstandar;
+                                    const formSerialize = $(formS).serializeArray();
+                                    var obj = { pp: [], moa: [], vl: [], rol: [], seccion: [], turno: [] };
+                                    formSerialize.map((element, i) => {
+                                        var t = element.name.split("_");
+                                        obj[t[0]].push({ key: t[1], description: $(`#${t[0]}_${t[1]}_label`).html(), value: element.value });
+                                    })
+                                    obj.vl = {
+                                        matriz: obj.vl,
+                                        description: $("#vl_description").html()
+                                    }
+                                    obj.pp = {
+                                        matriz: obj.pp.filter(x => x.key !== "total"),
+                                        total: obj.pp.filter(x => x.key === "total").map(x => x.value)[0],
+                                        description: $("#pp_description").html()
+                                    }
+                                    obj.moa = {
+                                        matriz: obj.moa.filter(x => x.key !== "total"),
+                                        total: obj.moa.filter(x => x.key === "total").map(x => x.value)[0],
+                                        description: $("#moa_description").html()
+                                    }
+                                    obj.rol = {
+                                        matriz: obj.rol,
+                                        description: $("#rol_description").html()
+                                    }
+
+                                    obj.seccion[0].key = obj.seccion[0].value;
+                                    obj.seccion[0].value = $(`#seccion_${obj.seccion[0].value}_label`).html();
+                                    obj.seccion[0].description = $("#seccion_description").html();
+                                    obj.seccion = obj.seccion[0];
+
+                                    obj.turno[0].key = obj.turno[0].value;
+                                    obj.turno[0].value = $(`#turno_${obj.turno[0].value}_label`).html();
+                                    obj.turno[0].description = $("#turno_description").html();
+                                    obj.turno = obj.turno[0];
+
+                                    $.ajax({
+                                        url: "/a4fc9e7c-5240-41d8-8947-cced1026d8dd",
+                                        type: "POST",
+                                        dataType: "json",
+                                        data: { jsonEstandar: JSON.stringify(obj) },
+                                        success: function (resp) {
+                                            if (resp.estado == "ok") {
+                                                formS.reset();
+                                            } else {
+                                               
+                                            }
+                                            const ToastMessage = document.getElementById('toast-body');
+                                            const toastLiveExample = document.getElementById('liveToast');
+                                            const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+                                            ToastMessage.innerHTML = `${resp.msg}`;
+                                            toastBootstrap.show()
+                                                
+                                        },
+                                        error: function (jqXHR, textStatus, errorThrown) {
+                                            alert('Error - ' + errorThrown);
+                                        }
+                                    })
+
+                                } catch (e) {
+                                    console.log("excepción", e);
+                                }
+                            }
+                        });
+                    }
+                    event.preventDefault();
+                    event.stopPropagation();
+                }, false);
+            });
+        }, false);
+    })();
+</script>
+
+
+<script>
+
+    (function () {
+        'use strict';
+        window.addEventListener('load', function () {
+
+            let items = document.querySelectorAll('.container');
+            items[0].classList.remove('container');
+            items[0].classList.add('container-fluid');
+            items[1].classList.remove('container');
+            items[1].classList.add('container-fluid');
+
+
+
+            $('[data-toggle="tooltip"]').tooltip()
+
+
+        });
+    })();
+</script>

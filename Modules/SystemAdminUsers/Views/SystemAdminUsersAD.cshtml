@@ -1,0 +1,118 @@
+﻿@using WebApplicationPlanta.Models
+
+<div class="card">
+    <div class="card-body">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Main" asp-action="Index">INICIO</a></li>
+                @{
+                    if (@ViewBag.Users != null)
+                    {
+                        <li class="breadcrumb-item active" aria-current="page">USUARIOS AD</li>
+                    }
+                }
+            </ol>
+        </nav>
+        @{
+            if (@ViewBag.Users == null)
+            {
+
+            }
+            else
+            {
+
+                <div class="row">
+                    <div class="col-10">
+                        <input class="form-control" id="myInput" type="text" placeholder="Buscar..">
+                    </div>
+                    <div class="col-2 text-center">
+                        <button onclick="exportToXLSX()" class="btn btn-outline-primary float-right mb-3">Descargar</button>
+                    </div>
+                </div>
+
+                <table class="table table-sm tableFixHead table-hover hand" id="table1">
+                    <thead>
+                        <tr>
+                            <th class="small font-weight-bold">USERNAME</th>
+                            <th class="small font-weight-bold">NOMBRE</th>
+                            <th class="small font-weight-bold">CARGO</th>
+                            <th class="small font-weight-bold">EMAIL</th>
+                            <th class="small font-weight-bold">DEPARTAMENTO</th>
+                            <th class="small font-weight-bold">TELÉFONO</th>
+                            <th class="small font-weight-bold">CENTRO DE COSTO</th>
+                            <th class="small font-weight-bold">CUMPLEAÑOS</th>
+                            <th class="small font-weight-bold">CIUDAD</th>
+                            <th class="small font-weight-bold">ESTADO</th>
+                        </tr>
+                    </thead>
+                    <tbody id="myTable">
+                        @if (@ViewBag.Users != null)
+                        {
+                            @foreach (SystemAdminUserADModel userAd in @ViewBag.Users)
+                            {
+                                var estadoBack = (userAd.Estado != 512) ? "table-danger" : "";
+
+                                <tr class="@(estadoBack)">
+                                    <td class="small">@(userAd.UserName)</td>
+                                    <td class="small">@(userAd.FullName)</td>
+                                    <td class="small">@(userAd.Title)</td>
+                                    <td class="small">@(userAd.Email)</td>
+                                    <td class="small">@(userAd.Department)</td>
+                                    <td class="small">@(userAd.PhoneNumber)</td>
+                                    <td class="small">@(userAd.CenterCost)</td>
+                                    <td class="small">@(userAd.BirthDate)</td>
+                                    <td class="small">@(userAd.City)</td>
+                                    <td class="small">@(userAd.Estado == 512 ? "Activo" : "Inactivo")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            }
+        }
+    </div>
+</div>
+
+@{
+    if (@ViewBag.Users != null)
+    {
+        <script>
+
+            (function () {
+                'use strict';
+                window.addEventListener('load', function () {
+                    let items = document.querySelectorAll('.container');
+                    items[0].classList.remove('container');
+                    items[0].classList.add('container-fluid');
+                    items[1].classList.remove('container');
+                    items[1].classList.add('container-fluid');
+
+                    $("#myInput").on("keyup", function () {
+                        var value = $(this).val().toLowerCase();
+                        $("#myTable tr").filter(function () {
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                        });
+                    });
+                });
+            })();
+
+        </script>
+    }
+}
+
+@{
+    if (@ViewBag.Users != null)
+    {
+        <script>
+            function exportToXLSX() {
+                TableToExcel.convert(document.getElementById("table1"), {
+                    name: "usuarios-ad.xlsx",
+                    sheet: {
+                        name: "Hoja1"
+                    }
+                });
+                return false;
+            }
+        </script>
+    }
+}

@@ -1,0 +1,473 @@
+﻿@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+@using WebApplicationPlanta.Models;
+@using static WebApplicationPlanta.Models.SystemHcproModel;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+
+}
+<style>
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 70vh;
+	}
+
+	.breadcrumb {
+		background-color: transparent;
+	}
+</style>
+
+<div class="card">
+	<div class="card-body">
+		<div class="row">
+			<div class="col">
+				<nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item active" aria-current="page">HCPRO</li>
+					</ol>
+				</nav>
+			</div>
+			<div class="col text-end">
+
+
+			</div>
+		</div>
+
+		<div class="row">
+
+			<div class="col-lg-8">
+				<div class="card mb-3">
+					<div class="card-body">
+						<div class="row">
+							<div class="col-lg-4">
+								<a asp-controller="SystemHcpro"
+									asp-action="HcproAdminMonitorProcessPlantOperatorShiftsToday" target="_blank">
+									<div class="card  box-shadow mt-3 text-center bg-primary text-white">
+										<div class="card-header ">
+											Personas Asignadas
+										</div>
+										<div class="card-body">
+											<div class="text-center">
+												<h1 id="personas_asignadas">@(ViewBag.OpAsigned)</h1>
+											</div>
+										</div>
+									</div>
+								</a>
+							</div>
+							<div class="col-lg-4">
+								<a asp-controller="SystemHcpro"
+									asp-action="HcproAdminMonitorProcessPlantOperatorPresentToday" target="_blank">
+									<div class="card  box-shadow mt-3 bg-success text-white">
+										<div class="card-header text-center ">
+											Presentes
+										</div>
+										<div class="card-body">
+											<div class="text-center">
+												<h1>@(ViewBag.OpPresent)</h1>
+											</div>
+										</div>
+									</div>
+								</a>
+							</div>
+							<div class="col-lg-4">
+								<a asp-controller="SystemHcpro"
+									asp-action="HcproAdminMonitorProcessPlantOperatorAbsentToday" target="_blank">
+									<div class="card  box-shadow mt-3 text-center bg-danger text-white">
+										<div class="card-header">
+											Ausentes
+										</div>
+										<div class="card-body">
+											<div class="text-center">
+												<h1>@(ViewBag.OpAbsent)</h1>
+											</div>
+										</div>
+									</div>
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-lg-4">
+				<div class="card mb-3">
+					<div class="card-header">
+
+						<div class="row">
+							<div class="col" id="btn-on-config">
+								<div class="btn-group">
+
+									<button type="button" class="btn btn-outline-primary "
+										onclick="onConfig('ef81eacc-f094-4da1-96c2-be985708c45c')">
+										<i class="fa-solid fa-arrows-rotate"></i> MARCAS BIOSTAR
+									</button>
+
+									<button type="button" class="btn btn-outline-primary "
+										onclick="onConfig('c0a42c7e-5c18-43e1-b919-b15b1b280631')">
+										<i class="fa-solid fa-arrows-rotate"></i> ASISTENCIA GEOVICTORIA
+									</button>
+
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="card-body">
+						<div class="row">
+							<div class="col text-center">
+								<br><span class="badge bg-primary"
+									style="font-size: 22px !important;">@ViewBag.LastActualization</span>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col">
+								<span class="cantidadsegundos"></span>
+								<div class="spinner-border indicadordetiempo" role="status" style="display: none;">
+									<span class="visually-hidden">Loading...</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="card mt-3">
+			<div class="card-body">
+				<h5 class="mb-3">Distribución Planta de Proceso</h5>
+				<div class="row">
+					<div class="col-lg-3">
+						<p class="text-muted mt-3">&nbsp;</p>
+						<a asp-controller="SystemHcpro" asp-action="HcproAdminMonitorProcessPlantOperatorAbroadToday"
+							target="_blank">
+							<div class="card bg-primary text-white ">
+								<div class="card-header">
+									Exterior
+								</div>
+								<div class="card-body text-center pt-5">
+									<h1>@(ViewBag.OpAbroad)</h1>
+								</div>
+							</div>
+						</a>
+					</div>
+					<div class="col-lg-3">
+						<p class="text-muted mt-3">Diferencia de torniquete exterior - geo victoria</p>
+						<a asp-controller="SystemHcpro"
+							asp-action="HcproAdminMonitorProcessPlantOperatorNoStartedDayToday" target="_blank">
+							<div class="card bg-primary text-white">
+								<div class="card-header">
+									<div class="row">
+										<div class="col-lg-10">
+											<div>Sin jornada iniciada</div>
+										</div>
+										<div class="col-lg-2">
+											<span data-bs-toggle="tooltip" data-bs-placement="top"
+												data-bs-title="diferencia de torniquete exterior - geo victoria"><i
+													class="fa-solid fa-info-circle"></i></span>
+										</div>
+									</div>
+								</div>
+								<div class="card-body text-center pt-5">
+									<h1>@(ViewBag.OpNoDayStarted)</h1>
+								</div>
+							</div>
+						</a>
+
+					</div>
+					<div class="col-lg-3">
+						<p class="text-muted mt-3">No tiene marca de entrada en pediluvio o la última marca es salida
+						</p>
+						<!--ViewBag.GroupedData-->
+						<a asp-controller="SystemHcpro"
+							asp-action="HcproAdminMonitorProcessPlantOperatorOutsideProcessAreaToday" target="_blank">
+							<div class="card bg-primary text-white">
+								<div class="card-header">
+									<div class="row">
+										<div class="col-lg-10">
+											<div>Jornada iniciada y fuera de área de proceso </div>
+										</div>
+										<div class="col-lg-2">
+											<span data-bs-toggle="tooltip" data-bs-placement="top"
+												data-bs-title="no tiene marca de entrada en pediluvio o la última marca es salida"><i
+													class="fa-solid fa-info-circle"></i></span>
+										</div>
+									</div>
+								</div>
+								<!--<div class="card-body text-center pt-5">
+									<h1>@(ViewBag.OpOutsideProcessArea)</h1>
+
+
+								</div>-->
+							</div>
+						</a>
+
+
+						<div class="card">
+							<div class="card-body">
+								@if (@ViewBag.GroupedData != null)
+								{
+									@foreach (var item in @ViewBag.GroupedData)
+									{
+										<div class="row">
+											<div class="col">
+												<a asp-controller="SystemHcpro"
+													asp-action="HcproAdminMonitorProcessPlantOperatorOutsideProcessAreaToday"
+													asp-route-Id="@item.OperatorGroupDescription">
+													<div class="card mt-3">
+														<div class="row">
+															<div class="col-2 bg-primary text-white">
+																<div class="text-center pt-3">
+																	<h1>@(item.Count)</h1>
+																</div>
+															</div>
+															<div class="col-8 pt-3 pl-2">
+																@(item.OperatorGroupDescription)
+
+															</div>
+														</div>
+													</div>
+												</a>
+											</div>
+										</div>
+
+									}
+								}
+							</div>
+						</div>
+
+
+
+					</div>
+					<div class="col-lg-3">
+						<p class="text-muted mt-3">Tiene marca de entrada en pediluvio
+						</p>
+						<a asp-controller="SystemHcpro"
+							asp-action="HcproAdminMonitorProcessPlantOperatorInsideProcessAreaToday" target="_blank">
+							<div class="card bg-primary text-white">
+								<div class="card-header">
+									<div class="row">
+										<div class="col-lg-10">
+											<div>Dentro del área de proceso </div>
+										</div>
+										<div class="col-lg-2">
+											<span data-bs-toggle="tooltip" data-bs-placement="top"
+												data-bs-title="no tiene marca de entrada en pediluvio o la última marca es salida"><i
+													class="fa-solid fa-info-circle"></i></span>
+										</div>
+									</div>
+								</div>
+								<!--<div class="card-body text-center pt-5">
+									<h1>@(ViewBag.OpOutsideProcessArea)</h1>
+
+
+								</div>-->
+							</div>
+						</a>
+						<div class="card">
+							<div class="card-body">
+								@{
+									var i = 1;
+									if (@ViewBag.OpGroupByGroup != null)
+									{
+										@foreach (ProcessPlantOperatorGroupByGroupDto item in @ViewBag.OpGroupByGroup)
+										{
+											<div class="row">
+												<div class="col-12">
+													<a asp-controller="SystemHcpro"
+														asp-action="HcproAdminMonitorProcessPlantOperatorInsideProcessAreaToday"
+														asp-route-Id="@item.OperatorGroupDescription">
+														<div class="card mt-3">
+															<div class="row">
+																<div class="col-2 bg-primary text-white">
+																	<div class="text-center pt-3">
+																		<h1>@(item.Total)</h1>
+																	</div>
+																</div>
+																<div class="col-8 pt-3 pl-2">
+																	@(item.OperatorGroupDescription)
+
+																</div>
+															</div>
+														</div>
+													</a>
+												</div>
+											</div>
+											i++;
+										}
+									}
+								}
+
+							</div>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+
+
+
+
+
+
+		<div class="card mt-3">
+			<div class="card-body">
+				<div class="row">
+					
+					<div class="col-lg-3 d-grid gap-2">
+						<a class="btn btn-outline-primary" asp-controller="SystemHcpro"
+							asp-action="HcproAdminMonitorProcessPlantOperatorAdvancedSearches" target="_blank">
+							Consultas Avanzadas
+						</a>
+
+					</div>
+					<div class="col-lg-3 d-grid gap-2">
+						<a class="btn btn-outline-primary" asp-controller="SystemHcpro"
+							asp-action="HcproAdminMonitorProcessPlantOperatorShiftsToday" target="_blank">
+							Asignación
+						</a>
+					</div>
+					<div class="col-lg-3 d-grid gap-2">
+						<a class="btn btn-outline-primary" asp-controller="SystemHcpro"
+							asp-action="HcproProccessPlantOperatorsDashboardWithStaffing" target="_blank">
+							Dashboard
+						</a>
+
+					</div>
+				</div>
+
+				<div class="row mt-3">
+					<div class="col-lg-3 d-grid gap-2">
+						<a class="btn btn-outline-primary" asp-controller="SystemHcpro"
+							asp-action="HcproAdminMonitorProcessPlantOperatorsGoalExitEvents" target="_blank">
+							Eventos Salidas Portería
+						</a>
+
+					</div>
+					<div class="col-lg-3 d-grid gap-2">
+						<a class="btn btn-outline-primary" asp-controller="SystemHcpro"
+							asp-action="HcproAdminMonitorProcessPlantOperatorsPediluvioExitEvents" target="_blank">
+							Eventos Salidas Área de Proceso
+						</a>
+
+					</div>
+					<div class="col-lg-3 d-grid gap-2">
+						<a class="btn btn-outline-primary" asp-controller="SystemHcpro"
+							asp-action="HcproAdminMonitorProcessPlantOperatorEntryTimes" target="_blank">
+							Tiempos de Ingreso
+						</a>
+					</div>
+					<div class="col-lg-3 d-grid gap-2">
+						<a class="btn btn-outline-primary" asp-controller="SystemHcpro"
+							asp-action="HcproAdminMonitorProcessPlantOperatorTimeOff" target="_blank">
+							Ausencias
+						</a>
+					</div>
+				</div>
+
+
+			</div>
+		</div>
+
+	</div>
+</div>
+
+
+<!--
+	toast message
+-->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+	<div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+		<div class="toast-header">
+			<!--<img src="/img/logo.jpg" class="rounded me-2" alt="...">-->
+			<strong class="me-auto">HCPRO</strong>
+			<small>0 mins atrás</small>
+			<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+		</div>
+		<div class="toast-body" id="toast-body">
+			Hello, world! This is a toast message.
+		</div>
+	</div>
+</div>
+
+
+<script>
+
+	var segundos = 0;
+
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+
+			const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+			const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+		});
+	})();
+
+	function onConfig(api_endpoint) {
+
+
+		segundos = 0;
+
+
+		$("#btn-on-config").css("display", "none");
+
+		try {
+
+			var segundosON = setInterval(function () {
+				console.log(`esperando ${segundos}`);
+				$(".indicadordetiempo").show();
+				segundos++;
+			}, 1000);
+
+
+			$.ajax({
+				url: `/${api_endpoint}`,
+				type: "POST",
+				dataType: "json",
+				success: function (resp) {
+
+					if (resp.estado == "ok") {
+						clearTimeout(segundosON);
+						setTimeout(function () {
+							location.reload()
+						}, 2000);
+
+					} else {
+						console.log(`else ${resp.msg}`);
+					}
+
+					clearTimeout(segundosON);
+
+					const ToastMessage = document.getElementById('toast-body');
+					const toastLiveExample = document.getElementById('liveToast')
+					const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample)
+					ToastMessage.innerHTML = resp.msg;
+
+					$(".indicadordetiempo").hide();
+
+					toastBootstrap.show();
+
+				},
+				error: function (jqXHR, textStatus, errorThrown) {
+					alert('Error - ' + errorThrown);
+				}
+			});
+
+		} catch (e) {
+			console.log("e", e);
+		}
+	}
+
+
+
+</script>

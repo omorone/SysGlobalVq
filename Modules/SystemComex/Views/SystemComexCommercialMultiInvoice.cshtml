@@ -1,0 +1,314 @@
+@using DocumentFormat.OpenXml.Drawing.Diagrams
+@using DocumentFormat.OpenXml.Office.CustomUI
+@using static WebApplicationPlanta.Models.SystemComexComercialInvoiceModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<div class="card">
+    <div  class="card-body">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active" aria-current="page">Comercial Invoice</li>
+            </ol>
+        </nav>
+        <div class="row">
+            <div class="col-12">
+                <div class="input-group mb-3 input-group-sm">
+                    <span class="input-group-text">Entrega SAP</span>
+                    <input
+                    type="text" 
+                    class="form-control" 
+                    placeholder="Ingrese número de entregas SAP a buscar" 
+                    aria-label=""
+                    id="multiInvoice"   
+                    >
+                    <button disabled class="btn btn-outline-primary" type="button" id="btnMostrar" onclick="mostrarInvoices()">
+                        <i class="fa-duotone fa-solid fa-magnifying-glass"></i> Mostrar</button>
+                    <button class="btn btn-outline-primary" type="button"  onclick="validarInvoices()">
+                        <i class="fas fa-plus-circle"></i> Fusionar</button>
+                    <button type="button" class="btn btn-outline-primary " onclick="clean()"><i class="fa-solid fa-broom"></i> Limpiar</button>
+                </div>
+            </div>
+        </div>
+
+@if(ViewBag.InvoiceList != null && ViewBag.InvoiceList.Count > 0)
+{
+
+<div disabled class="row">
+    <div class="col">
+        <table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+            <thead class="table-light">
+                <tr>
+                    <td><input id="selectAll" type="checkbox" class="form-check-input"/> <i class="fa-solid fa-check"></i></td>
+                    <th>Entrega</th>
+                    <th>Status</th>
+                    <th>Pedido</th>
+                    <th>Formularios</th>
+                    <th>Datos</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (SystemComexComercialListInvoiceDto i in ViewBag.InvoiceList)
+                {
+                    <tr id="row">
+                        <td><input id="@i.VBELN" value="@i.VBELN" class="form-check-input"  type="checkbox"/> </td>
+                        <td>@(i.VBELN)</td>
+                        <td>@(i.WBSTK == "C" ? "Contabilizado" : "No contabilizada")</td>
+                        <td>@(i.PEDIDO)</td>
+                        <td>
+                        <button onclick="exportInvoice(@i.VBELN)" class="btn btn-outline-prmary btn-sm"><i class="fa-regular fa-file-excel fa-flip-horizontal" style="color: #00b050;"></i> <b>@(i.VBELN)</b></button>
+                        </td>
+                        <td><a target="_blank" class="btn btn-outline-pimary btn-sm" onclick="verDatos(@i.VBELN)">Ver Datos</a></td>
+
+                    </tr>
+                }
+            </tbody>
+            </table>
+        </div>
+    </div>
+
+}
+        </div>
+
+<!-- Modal Confirmación -->
+
+    <div class="modal fade"  id="modal_confirm_dialog" tabindex="-1" role="dialog" aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+        <div class="modal_confirm_dialog_label" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modal_confirm_dialog_label">
+                            Confirmar Fusión de Invoices
+                        </h5>
+                    </div>
+                    <div class="modal-body">
+                        <p id="modal_confirm_dialog_body"></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+                        <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+			if ($('#myTable').length) {
+				$('#myTable').DataTable({
+					language: {
+						"url": "https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json"
+					},
+				});
+			}
+		});
+	})();
+</script>
+
+<script>
+
+    function clean(){
+        location.href = 'ac813464-7102-4e1e-bc3e-0c5be8c78676';
+    }
+
+    function confirmModal(message, callback){
+        let confirmIndex = true;
+        $('#modal_confirm_dialog_body').html(message);
+        $('#modal_confirm_dialog').modal('show');
+        $('#confirm_cancel').on("click", function(){
+            if(confirmIndex){
+                callback(false);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+        $('#confirm_ok').on("click", function(){
+            if(confirmIndex){
+                callback(true);
+                $('#modal_confirm_dialog').modal('hide');
+                confirmIndex = false;
+            }
+        });
+    }
+
+    function validarInvoices(){
+       console.log("validarInvoicesBtn");
+       const checkboxesInvoices = document.querySelectorAll('input[type="checkbox"]:checked:not(#selectAll)');
+       
+       console.log("Checkboxes encontrados:", checkboxesInvoices.length);
+       console.log("Checkboxes:", checkboxesInvoices);
+
+         checkboxesInvoices.forEach((checkbox, index) => {
+        console.log(`Checkbox ${index}:`, checkbox);
+        console.log(`  - ID: ${checkbox.id}`);
+        console.log(`  - Value: ${checkbox.value}`);
+        console.log(`  - Name: ${checkbox.name}`);
+    });
+
+
+        let invoicesSelected = Array.from(checkboxesInvoices).map(checkbox => checkbox.value).join(',');
+        console.log("String final:", invoicesSelected);
+
+        //filteredInvoices = invoicesSelected.split(',').filter(inv => inv !== 'selectAll' && inv !== '');
+        
+        $.ajax({
+            url: '4f54984d-fee7-46d1-841d-d3a062fc06ae',
+            type: "POST",
+            dataType: "json",
+            data: {
+                //invoices: document.getElementById('multiInvoice').value.replace(/-/g, ",").replace(/[^\d,]/g, "") //limpieza de caracteres especiales
+                invoices: invoicesSelected
+            },
+            success: function(resp){
+                if(resp.estado == "Los Invoices son compatibles"){ //viene desde el controller
+                    let nuevoInvoiceId = resp.NuevoInvoiceId
+                    confirmModal(`¿Estás seguro/a que deseas fusionar los invoices <b>${invoicesSelected}</b>?`, function(confirm){
+                        if(confirm){
+
+                            $.ajax({
+                                url: '2c3e8f0e-2b1f-4d3e-8a7e-2d6f3c9f4b1a',
+                                type: "POST",
+                                data: {
+                                    invoices: invoicesSelected
+                                },  
+                                success: function(resp){
+                                    if(resp.success){
+                                        Swal.fire({
+                                    icon: 'success',
+                                    title: `Facturas fusionadas a ${resp.nuevoInvoice}`, //newInvoice
+                                    showConfirmButton: false,
+                                    timer: 2000
+                            });
+                                    clean();
+                                    }else{
+                                        Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error al fusionar facturas',
+                                        text: resp.message || 'No se pudieron fusionar los invoices'
+                                        });
+                                    }
+                                },
+                                error: function(xhr, status, error){
+                                    console.log("Error en la solicitud AJAX:", error);
+                                    console.log("Response:", xhr.responseText);
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error en la solicitud',
+                                        text: 'Hubo un problema al procesar la solicitud. Por favor, intenta nuevamente.'
+                                    });
+                                }
+                            });
+
+                            
+                        }
+                    });
+
+                }else if(resp.estado == "Los Invoices no son compatibles"){
+                    //let codigoError = resp.codigoError;
+                    
+                    console.log("no son compatibleeees");
+
+
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Facturas no compatibles',
+                        //text: `Los invoices seleccionados no son compatibles para fusión. ${codigoError == 3 ? 'Puerto Destino diferente.' : codigoError == 4 ? 'Cliente diferente.' : codigoError == 5 ? 'Motonave diferente.' : codigoError == 6 ? 'Fecha zarpe diferente.' : codigoError == 7 ? 'Correlativo diferente.'  : 'Comuniquese con el área de sistemas.'}`,
+                        text: `Error: ${resp.msg}`,
+                        //text: 'error',
+                        showConfirmButton: 'Aceptar'
+                    })
+                }
+            }
+
+        })
+    }
+
+
+    document.getElementById("multiInvoice").addEventListener("input", myFunction);
+    
+    function myFunction(){   
+    
+    // Inicio limpieza de espacios, saltos de línea y tabs
+    let originalValue = this.value;
+
+    let cleanedValue = originalValue.replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s+/g, '')
+    .trim();
+
+    if(cleanedValue !== originalValue){
+        this.value = cleanedValue;
+    }
+
+    let inputInvoice = document.getElementById("multiInvoice").value;
+        
+    if(inputInvoice.length > 1){
+        let btnMostrar = document.getElementById("btnMostrar");
+        btnMostrar.disabled = false;
+    }
+    else{
+        btnMostrar.disabled = true;
+    }
+
+    // Dividir por espacios para obtener cada factura individual
+    let invoices = inputInvoice.split(' ');
+    
+    let processedInvoices = [];
+    
+    // Procesar cada factura individualmente
+    for(let invoice of invoices) {
+        if(invoice.trim() !== '') { // Ignorar espacios vacíos
+            let cleanValue = invoice.replace(/-/g, "");
+            let newValue = "";
+            
+            for (let i = 0; i < cleanValue.length; i += 8) {
+                newValue += cleanValue.slice(i, i + 8);
+                if (i + 8 < cleanValue.length) {
+                    newValue += "-";
+                }
+            }
+            processedInvoices.push(newValue);
+        }
+    }
+
+        document.getElementById("multiInvoice").value = processedInvoices.join(' ');
+    }
+
+    function mostrarInvoices(){
+    let invoices = document.getElementById("multiInvoice").value;
+    
+    // Dividir por guiones y limpiar cada invoice
+    let invoiceArray = invoices.split('-').map(inv => inv.replace(/\s/g, '').trim()).filter(inv => inv !== '');
+    
+    let formatted = invoiceArray.join(',');
+    
+    location.href = `ac813464-7102-4e1e-bc3e-0c5be8c78676?Invoices=${encodeURIComponent(formatted)}`;
+}
+
+    function exportInvoice(invoices){
+        console.log(`exportInvoice ${invoices}`);
+        location.href = `/912b0038-ce42-4a11-aedd-82e483d486fa/${invoices}`;
+    }
+
+    document.getElementById("selectAll").addEventListener("change", function(){
+        let checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        for(let checkbox of checkboxes){
+            checkbox.checked = this.checked;
+        }
+    });
+
+    function verDatos(invoice){
+        console.log("verDatosBtn");
+        location.href = `/46b8b285-417b-486a-9f95-1461194dee44/${invoice}`;
+    }
+
+// JS -> Controller -> Repository -> Dto -> Stored Procedure
+</script>

@@ -1,0 +1,370 @@
+@using System.Globalization
+
+@using static WebApplicationPlanta.Models.SystemSubasTicModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+
+  ProductWithAll Producto = ViewBag.ProductDetail;
+
+}
+@{
+  CultureInfo chile = new CultureInfo("es-CL");
+}
+@if (Producto.Product.ProductStatus == 1)
+{
+
+  <div class="card">
+    <div class="card-body">
+      <div class="row">
+        <div class="col">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a asp-controller="SystemSubasTic" asp-action="Index">PRODUCTOS DISPONIBLES</a>
+              </li>
+              <li class="breadcrumb-item active" aria-current="page">DETALLE DE PRODUCTO </li>
+            </ol>
+          </nav>
+        </div>
+        <div class="col text-end">
+
+          <a asp-controller="SystemSubasTic" asp-action="SystemSubasTicProductOfertados"
+            class="btn btn-outline-primary btn-sm">
+            <i class="fa-solid fa-cart-shopping"></i> PRODUCTOS OFERTADOS
+          </a>
+
+          <a asp-controller="SystemSubasTic" asp-action="SystemSubasTicTermsAndConditions"
+            class="btn btn-outline-primary btn-sm">
+            <i class="fa-solid fa-gavel fa-spin"></i> TÉRMINOS Y CONDICIONES
+          </a>
+
+        </div>
+      </div>
+
+
+      <div class="row">
+
+        <div class="col-lg-6 col-md-12">
+
+          <div class="card">
+            <div class="card-body">
+              <div class="card-title"><b>Características del Producto</b></div>
+
+              <ul class="list-group mt-3">
+                <li class="list-group-item"><small><b>NOMBRE</b></small>
+                  <div class="text-muted">@(Producto.Product.ProductName)</div>
+                </li>
+                <li class="list-group-item"><small><b>DESCRIPCIÓN</b></small>
+                  <div class="text-muted">
+                    @(Producto.Product.ProductDescription)
+                  </div>
+                </li>
+
+
+
+                <li class="list-group-item"><small><b>CATEGORÍA</b></small>
+                  <div class="text-muted">
+                    @(Producto.Product.ProductCategory)
+                  </div>
+                </li>
+                <li class="list-group-item"><small><b>PRECIO BASE</b></small>
+                  <div class="text-muted">
+                    @(Producto.Product.ProductPrice.ToString("C0", chile))
+                  </div>
+                </li>
+
+
+                <li class="list-group-item bg-light"><small><b>OFERTAR</b></small>
+                  <div class="text-muted">
+                    <div class="input-group mb-3">
+                      <span class="input-group-text">$</span>
+                      <input type="text" class="form-control" placeholder="" aria-label=""
+                        aria-describedby="button-addon2" onblur="cambioMoneda(this)" id="product_new_oferta">
+                      <button class="btn btn-outline-primary" type="button" id="button-addon2">OFERTAR</button>
+                    </div>
+
+                    <small class="form-text text-muted">La oferta mínima es
+                      @if (null != Producto.Auction)
+                      {
+                        @((Producto.Auction.Max(x =>
+                            x.Amount) + 1000).ToString("C0", chile))
+                      }
+                      else
+                      {
+                        @((Producto.Product.ProductPrice + 1000).ToString("C0", chile))
+                      }
+                      .- </small>
+                    <div>
+                      <small class="form-text text-muted">
+                        <b>Los valores ingresados son redondeados a multiplos de 1.000 de forma automática.</b>
+                      </small>
+
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-body">
+              <div class="card-title"><b>Ofertados Recibidas</b></div>
+              @if (null != Producto.Auction)
+              {
+                <table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Montos Ofertados</th>
+                      <th>Ofertador</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach (var oferta in Producto.Auction.OrderByDescending(x => x.TimeStamp))
+                    {
+                      <tr>
+                        <td>@(oferta.TimeStamp.ToString("dd-MM-yyyy HH:mm:ss"))</td>
+                        <td>@(oferta.Amount.ToString("C0", chile))</td>
+                        <td>@(oferta.UserName == ViewBag.User.UserName ? oferta.UserName : "")</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </div>
+          </div>
+
+
+        </div>
+
+        <div class="col-lg-6 col-md-12">
+          <!--imagenes-->
+          <div class="row">
+            @{
+              foreach (var img in Producto.Images)
+              {
+                <div class="col-lg-4 col-md-4">
+                  <div class="card">
+                    <a href="/img/subastic/@(img.ProductImageName)" target="_blank">
+                      <img src="/img/subastic/@(img.ProductImageName)" class="card-img-top" alt="...">
+                    </a>
+
+                  </div>
+                </div>
+              }
+            }
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 
+          Modal Confirm
+      -->
+  <div class="modal fade" id="modal_confirm_dialog" tabindex="-1" role="dialog"
+    aria-labelledby="modal_confirm_dialog_label" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal_confirm_dialog_label">
+            SUBASTAS
+          </h5>
+        </div>
+        <div class="modal-body">
+          <p id="modal_confirm_dialog_body"></p>
+          <p><a asp-controller="SystemSubasTic" asp-action="SystemSubasTicTermsAndConditions" target="_blank">
+              TÉRMINOS Y CONDICIONES
+            </a></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" id="confirm_cancel">NO</button>
+          <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="confirm_ok">SI</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <script>
+
+    (function () {
+      'use strict';
+      window.addEventListener('load', function () {
+
+
+
+        var table = new DataTable('#myTable', {
+          language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+          },
+          order: [
+            [1, 'desc'],
+
+          ]
+        });
+      });
+
+    })();
+
+  </script>
+
+
+  <script>
+    var valorBase = parseInt(@Producto.Product.ProductPrice) + 1000;
+    var valorEntrada = 0;
+  </script>
+  @if (null != Producto.Auction)
+  {
+    <script>
+      valorBase = parseInt(@Producto.Auction.Max(x => x.Amount)) + 1000;
+    </script>
+  }
+
+  <script>
+
+    function confirmModal(message, callback) {
+      var confirmIndex = true;
+      $('#modal_confirm_dialog_body').html(message);
+      $('#modal_confirm_dialog').modal('show');
+      $('#confirm_cancel').on("click", function () {
+        if (confirmIndex) {
+          callback(false);
+          $('#modal_confirm_dialog').modal('hide');
+          confirmIndex = false;
+        }
+      });
+      $('#confirm_ok').on("click", function () {
+        if (confirmIndex) {
+          callback(true);
+          $('#modal_confirm_dialog').modal('hide');
+          confirmIndex = false;
+        }
+      });
+    }
+
+  </script>
+
+  <script>
+
+    var btnSave = document.getElementById('button-addon2');
+    btnSave.setAttribute('disabled', 'disabled');
+
+    function formatAmmount(value) {
+      //value = cleanAmmount(value);
+      value = value.toString().replace('.', ',');
+      value = value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+      return value;
+    }
+
+    function cleanAmmount(value) {
+      value = value.replace(/[^0-9,\-]/g, ''); // remover caracteres que no son números o coma
+      value = value.replace(',', ''); // pasar comas a punto
+      value = parseInt(value);
+      value = isNaN(value) ? 0 : Math.round(value / 1000) * 1000;
+      return value;
+    }
+
+    function cambioMoneda(ele) {
+
+      valorEntrada = cleanAmmount(ele.value);
+
+      if (!isNaN(valorEntrada)) {
+
+        ele.value = formatAmmount(valorEntrada);
+
+
+        console.log("valorBase", valorBase);
+
+        console.log("valorEntrada", valorEntrada);
+
+        $(`#${ele.id}`).removeClass('is-invalid');
+        $(`#${ele.id}`).removeClass('is-valid');
+        btnSave.setAttribute('disabled', 'disabled');
+
+        if (valorEntrada >= valorBase) {
+          $(`#${ele.id}`).addClass('is-valid');
+          console.log("valor base es menor al valor ingresado");
+          btnSave.removeAttribute('disabled');
+        } else {
+          $(`#${ele.id}`).addClass('is-invalid');
+          console.log("valor base es mayor al valor ingresado");
+        }
+
+      }
+
+    }
+
+
+
+
+    document.getElementById('button-addon2').addEventListener('click', function () {
+
+
+      confirmModal(`¿Estás seguro/a de que deseas guardar el montos ofertado de <b>$ ${formatAmmount(valorEntrada)}.-</b> para el producto <b>@(Producto.Product.ProductName)</b>? Esta acción no se podrá deshacer.`, function (confirm) {
+
+        if (confirm) {
+          console.log('click y confirmar ok');
+
+          $.ajax({
+            url: "/5653ed7d-d3d7-4f65-8c4d-210674d400f3",
+            type: "POST",
+            dataType: "json",
+            data: { "Monto": valorEntrada, "ProductUuid": "@(Producto.Product.ProductUuid)" },
+            success: function (resp) {
+
+              console.log(resp);
+
+              if (resp.estado == "ok") {
+
+                Swal.fire({
+                  icon: "success",
+                  title: "Producto registrado con éxito",
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+
+                setInterval(function () {
+                  location.reload();
+                }, 2000);
+
+              } else {
+
+              }
+
+
+
+
+
+
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+              alert('Error - ' + errorThrown);
+            }
+          });
+
+
+
+        }
+
+      });
+    });
+
+
+
+
+
+  </script>
+}
+else
+{
+  <div class="card">
+    <div class="card-body">
+      <h2>Producto no Disponible</h2>
+    </div>
+  </div>
+}

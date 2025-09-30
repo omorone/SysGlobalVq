@@ -1,0 +1,53 @@
+﻿@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+@using static WebApplicationPlanta.Models.SystemMtpModel
+@using System.Collections
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<div class="card">
+    <div class="card-body">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="SystemMtp" asp-action="Index">MTP</a></li>
+                <li class="breadcrumb-item"><a asp-controller="SystemMtp" asp-action="SystemMtpUserResponsibleAccounts">RESPONSABLE DE CUENTAS</a></li>
+                <li class="breadcrumb-item active" aria-current="page">IMPORTAR</li>
+            </ol>
+        </nav>
+        <div class="row">
+            <div class="col">
+                <form 
+                asp-asp-controller="SystemMtp" 
+                asp-action="SystemMtpUserResponsibleAccountsImportUpload"
+                asp-route-Year="@(ViewBag.Year)"
+                asp-route-UploadToken="@(ViewBag.UploadToken)" enctype="multipart/form-data" method="post"
+                target="_blank">
+                    <div class="btn-toolbar mb-3" role="toolbar" aria-label="Toolbar with button groups">
+                        <div class="btn-group me-2" role="group" aria-label="Basic radio toggle button group">
+                            @foreach (KeyValuePair<int, string> year in @ViewBag.Years)
+                            {
+                                var RadioCheck = year.Value == ViewBag.Year ? "checked" : "";
+                                 if(
+                                    year.Value != "2020" &&
+                                    year.Value != "2021" &&
+                                    year.Value != "2022" &&
+                                    year.Value != "2023" 
+                                    ){
+                                <input type="radio" class="btn-check" name="Year" id="year_@(year.Value)" autocomplete="off" @(RadioCheck) value="@(year.Value)" >
+                                <label class="btn btn-outline-primary" for="year_@(year.Value)">@(year.Value)</label>
+                                }
+                            }
+                        </div>
+                        <div class="input-group">
+                            <input type="file" name="file" class="form-control">
+                            <button class="btn btn-outline-primary " type="submit">Enviar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+        </div>
+    </div>
+</div>

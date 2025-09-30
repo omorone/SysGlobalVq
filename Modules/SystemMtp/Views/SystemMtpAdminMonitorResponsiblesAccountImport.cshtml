@@ -1,0 +1,45 @@
+﻿@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+@using static WebApplicationPlanta.Models.SystemMtpModel
+@using System.Collections
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<div class="card">
+    <div class="card-body">
+        		<div class="row">
+			<div class="col">
+				<nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a asp-controller="SystemMtp" asp-action="Index">MTP</a></li>
+                        <li class="breadcrumb-item"><a asp-controller="SystemMtp" asp-action="SystemMtpAdminMonitor">ADMINISTRADOR</a></li>
+						<li class="breadcrumb-item"><a asp-controller="SystemMtp" asp-action="SystemMtpAdminMonitorResponsiblesAccountList">RESPONSABLES DE CUENTAS</a></li>
+						<li class="breadcrumb-item active" aria-current="page">IMPORTAR</li>
+					</ol>
+				</nav>
+			</div>
+			<div class="col text-end">
+				
+			</div>
+		</div>
+        <div class="row">
+            <div class="col">
+                <form 
+                asp-asp-controller="SystemMtp" 
+                asp-action="SystemMtpAdminMonitorResponsiblesAccountImportUpload"
+                asp-route-UploadToken="@(ViewBag.UploadToken)" enctype="multipart/form-data" method="post"
+                target="_blank">
+                    <div class="btn-toolbar mb-3" role="toolbar" aria-label="Toolbar with button groups">
+                        <div class="input-group">
+                            <input type="file" name="file" class="form-control">
+                            <button class="btn btn-outline-primary " type="submit">IMPORTAR</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+        </div>
+    </div>
+</div>

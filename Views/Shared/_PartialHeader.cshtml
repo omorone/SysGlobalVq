@@ -1,0 +1,25 @@
+﻿@{SystemAdminUserADModel user = ViewData["User"] as SystemAdminUserADModel;}
+<header class="mb-2">
+    <nav class="navbar navbar-light bg-white border-bottom box-shadow">
+        <div class="container">
+               @if (user?.FullName?.Length > 0)
+            {
+                <span class="navbar-text small">
+                    <a class="btn btn-primary text-light" data-bs-toggle="offcanvas" href="#offcanvasExample" role="button"aria-controls="offcanvasExample"><i class="fa-solid fa-bars"></i></a>
+                    
+                </span>
+            }
+            <a class="navbar-brand" asp-area="" asp-controller="Main" asp-action="Index">
+                <img src="/img/logo.jpg" width="100" />
+            </a>
+            @if (user?.FullName?.Length > 0)
+            {
+                <span class="navbar-text small">
+                    
+                    <a class="btn btn-primary text-light" data-bs-toggle="offcanvas" href="#offcanvasRight" role="button" aria-controls="offcanvasExample"><i class="fa-solid fa-user"></i> @(user?.UserName)</a>
+                    <a class="btn btn-danger text-light" asp-controller="SystemAdminUserADAuth" asp-action="Logout"><i class="fa-solid fa-power-off"></i></a>
+                </span>
+            }
+        </div>
+    </nav>
+</header>

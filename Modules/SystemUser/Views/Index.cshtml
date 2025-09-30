@@ -1,0 +1,92 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using static WebApplicationPlanta.Models.SystemAdminUsersModel
+
+<style>
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 70vh;
+	}
+
+	.breadcrumb {
+		background-color: transparent;
+	}
+</style>
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body">
+				<nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item active" aria-current="page">ACTIVIDAD DE USUARIO</li>
+					</ol>
+				</nav>
+				<table class="table table-bordered table-sm tableFixHead mt-3 table-hover" id="myTable">
+					<thead>
+						<tr>
+							<th>ACTIVIDAD</th>
+							<th>USUARIO</th>
+							<th>CARGO</th>
+							<th>CECO</th>
+						
+							<th>FECHA</th>
+						</tr>
+					</thead>
+					<tbody>
+
+						@foreach (VQSystemAdminUserAuthLog item in @ViewBag.VQSystemAdminUserAuthLog)
+						{
+							<tr>
+								<td>
+									@if (item.Activity == "INICIO DE SESIÓN" || item.Activity == "INGRESAR")
+									{
+										<span><i class="fa-solid fa-toggle-on"></i> INICIO DE SESIÓN</span>
+									}
+									else if (item.Activity == "CERRAR SESIÓN" || item.Activity == "TÉRMINO DE SESIÓN")
+									{
+										<span><i class="fa-solid fa-toggle-off"></i> TÉRMINO DE SESIÓN</span>
+									}
+									else if (item.Activity == "EXCEPCIÓN CAPTURADA")
+									{
+										<span><i class="fa-solid fa-bug"></i> EXCEPCIÓN CONTROLADA</span>
+									}
+								</td>
+								<td>@(item.UserName.ToLower())</td>
+								<td>@(item.Title)</td>
+								<td>@(item.Ceco)</td>
+								
+								<td>@(item.TimeStamp.ToString("dd-MM-yyyy HH:mm:ss"))</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script>
+
+  (function () {
+    "use strict";
+    window.addEventListener("load", function () {
+      let items = document.querySelectorAll(".container");
+      items[0].classList.remove("container");
+      items[0].classList.add("container-fluid");
+      items[1].classList.remove("container");
+      items[1].classList.add("container-fluid");
+
+     	var table = new DataTable('#myTable', {
+				language: {
+					url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-CL.json',
+				},
+			});
+
+    });
+  })();
+
+  </script>
+
+  

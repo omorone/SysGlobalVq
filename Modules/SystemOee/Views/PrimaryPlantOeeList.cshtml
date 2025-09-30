@@ -1,0 +1,139 @@
+﻿<style>
+
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 70vh;
+	}
+
+	.breadcrumb {
+		background-color: transparent;
+	}
+</style>
+
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+
+			<div class="card-body">
+				<nav aria-label="breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a asp-controller="SystemOee" asp-action="Index">OEE</a></li>
+						<li class="breadcrumb-item active" aria-current="page">PRIMARIA</li>
+					
+					</ol>
+				</nav>
+				@{
+					if (@ViewBag.OeeRegistrados != null)
+					{
+						<div class="row">
+							<div class="col-10">
+								<input class="form-control " id="myInput" type="text" placeholder="Buscar.." />
+							</div>
+							<div class="col-2">
+								<button onclick="exportToXLSX()" class="btn btn-outline-primary btn-block"><i class="fa-solid fa-file-excel"></i> Descargar</button>
+							</div>
+						</div>
+					}
+					else
+					{
+						<p>NO ENCONTRAMOS REGISTROS EN EL PERIODO ACTUAL</p>
+					}
+				}
+
+				<table class="table table-bordered table-sm tableFixHead mt-3" id="table1">
+					<thead class="thead-light">
+						<tr>
+							@{
+								int i = 0;
+								if (@ViewBag.OeeRegistrados != null)
+								{
+									foreach (var item in @ViewBag.OeeRegistrados[0])
+									{
+										if (i > 0)
+										{
+											var bold = (i == 20 || i == 21 || i == 22) ? "font-weight-bold" : "";
+											<th class="small @(bold)">@(item.Key)</th>
+										}
+										i++;
+									}
+								}
+							}
+						</tr>
+					</thead>
+					<tbody id="myTable">
+						@{
+							i = 0;
+							if (@ViewBag.OeeRegistrados != null)
+							{
+								@foreach (var item in @ViewBag.OeeRegistrados)
+								{
+									int i2 = 0;
+									<tr>
+										@foreach (var it in item)
+										{
+
+
+											if (i2 > 0)
+											{
+
+												var bg = (i2 == 20 || i2 == 21 || i2 == 22) ? " text-primary font-weight-bold" : "";
+
+
+												var simboloporcentaje = (i2 == 11 || i2 == 20 || i2 == 21 || i2 == 22 || i2 == 23 || i2 == 24) ? "%" : "";
+
+
+
+												<td class="small align-middle text-center @(bg)">@(it.Value)@(simboloporcentaje)</td>
+											}
+											i2++;
+										}
+									</tr>
+									i++;
+								}
+							}
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script>
+
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+
+
+			$("#myInput").on("keyup", function () {
+				var value = $(this).val().toLowerCase();
+				$("#myTable tr").filter(function () {
+					$(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+				});
+			});
+
+		});
+
+	})();
+
+
+    function exportToXLSX() {
+        TableToExcel.convert(document.getElementById("table1"), {
+          name: "planta-primaria-oee.xlsx",
+          sheet: {
+            name: "Sheet"
+          }
+        });
+        return false;
+    }
+
+</script>

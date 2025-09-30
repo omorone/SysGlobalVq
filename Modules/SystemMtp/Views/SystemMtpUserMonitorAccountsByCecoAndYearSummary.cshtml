@@ -1,0 +1,307 @@
+﻿@using System.Dynamic;
+@using Newtonsoft.Json;
+@using Newtonsoft.Json.Converters;
+@using System.Globalization;
+@using System.Threading;
+@using static WebApplicationPlanta.Models.SystemMtpModel
+@using System.Collections
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+	CultureInfo chile = new CultureInfo("es-CL");
+}
+<style>
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+		min-height: 70vh;
+	}
+
+	#table_accounts tfoot {
+		position: sticky;
+		bottom: 0;
+		z-index: 10;
+
+	}
+
+	.highlight {
+		background-color: yellow;
+		font-weight: bold;
+	}
+		input{
+		min-width: 110px;
+	}
+</style>
+<div class="card">
+	<div class="card-body">
+
+		
+		<div class="row">
+			<div class="col">
+				<nav aria-label="breadcrumb">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a asp-controller="SystemMtp" asp-action="Index">MTP</a></li>
+				<li class="breadcrumb-item"><a asp-controller="SystemMtp"
+								asp-action="SystemMtpUserMonitor">RESPONSABLE DE CECO</a></li>
+				<li class="breadcrumb-item"><a asp-controller="SystemMtp"
+						asp-action="SystemMtpUserMonitorAccountsByCecoAndYear" asp-route-Ceco="@(ViewBag.Ceco)"
+							asp-route-Year="@(ViewBag.Year)">@(ViewBag.Ceco) </a></li>
+				<li class="breadcrumb-item active" aria-current="page">RESUMEN</li>
+			</ol>
+		</nav>
+			</div>
+			<div class="col text-end">
+				<div class="btn-group" role="group" aria-label="Opciones">
+					<!--descargar-->
+
+					<a class="btn btn-link" asp-controller="SystemMtp"
+						asp-action="SystemMtpUserMonitorAccountsByCecoAndYearSummaryDownload" asp-route-Ceco="@ViewBag.Ceco"
+						data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Descargar Resumen"><i
+							class="fa-solid fa-download"></i>
+					</a>
+
+				</div>
+			</div>
+		</div>
+		<form>
+			<table id="table_accounts" class="table table-sm tableFixHead table-hover">
+				<thead>
+					@{
+						List<string> HeaderStr = new List<string>([
+						"CLASIFICACIÓN",
+						"Cl.COSTE",
+						"DENOM.CLASE DE COSTE",
+						"RESPONSABLE"
+						,"2020"
+						,"2021"
+						,"2022"
+						,"2023"
+						,"2024"
+						,"2025"
+						,"2026"
+						,"2027"
+						,"2028"
+						,"2029"
+						,"TOTAL"]);
+
+						List<string> HeaderFindStr = new List<string>([
+						"CLASIFICACIÓN",
+						"Cl.COSTE",
+						"DENOM.CLASE DE COSTE",
+						"RESPONSABLE"
+						]);
+						var contador = 0;
+
+					}
+					<tr>
+						@foreach (string Label in HeaderFindStr)
+						{
+							<td>
+								<input type="text" id="filterCol@(contador+1)" onkeyup="filterTable(@(contador))"
+									placeholder="@(Label)" class="form-control form-control-sm" />
+							</td>
+							contador++;
+						}
+					</tr>
+					<tr>
+						@foreach (string Label in HeaderStr)
+						{
+							<th class="bg-secondary text-white">@(Label)</th>
+						}
+					</tr>
+
+				</thead>
+				<tbody id="myTable2">
+					@{
+						
+						List<VQSystemMtpSummaryByYear> declaraciones = ViewBag.AccountDeclared;
+
+						decimal totalRowNew = 0.00m;
+						decimal TotalTotal = 0.00m;
+
+						List<KeyValuePair<string, decimal>> ListMonth = new List<KeyValuePair<string, decimal>>();
+
+						foreach (VQSystemMtpSummaryByYear AccountDeclared in declaraciones)
+						{
+
+							var ReadOnly = "disabled";
+
+							ListMonth = new List<KeyValuePair<string, decimal>>();
+							
+							ListMonth.Add(new KeyValuePair<string, decimal>("_2020", AccountDeclared._2020));
+							ListMonth.Add(new KeyValuePair<string, decimal>("_2021", AccountDeclared._2021));
+							ListMonth.Add(new KeyValuePair<string, decimal>("_2022", AccountDeclared._2022));
+							ListMonth.Add(new KeyValuePair<string, decimal>("_2023", AccountDeclared._2023));
+							ListMonth.Add(new KeyValuePair<string, decimal>("_2024", AccountDeclared._2024));
+							ListMonth.Add(new KeyValuePair<string, decimal>("_2025", AccountDeclared._2025));
+							ListMonth.Add(new KeyValuePair<string, decimal>("_2026", AccountDeclared._2026));
+							ListMonth.Add(new KeyValuePair<string, decimal>("_2027", AccountDeclared._2027));
+							ListMonth.Add(new KeyValuePair<string, decimal>("_2028", AccountDeclared._2028));
+							ListMonth.Add(new KeyValuePair<string, decimal>("_2029", AccountDeclared._2029));
+
+							// Total row
+							totalRowNew = 0;
+
+							<tr class="hand">
+								<td class="small">@(AccountDeclared.Clasificacion.ToUpper())</td>
+								<td class="small">@(AccountDeclared.ClCoste)</td>
+								<td class="small">@(AccountDeclared.DenomClaseDeCoste.ToUpper())</td>
+								<td class="small">@(AccountDeclared.Responsable.ToUpper())</td>
+
+								@foreach (var kvp in ListMonth)
+								{
+									totalRowNew += kvp.Value;
+									<td><input type="text"
+											class="form-control form-control-sm text-end @(kvp.Value<0?"text-danger":"")"
+											id="@(ViewBag.Ceco)_@(kvp.Key)_@(AccountDeclared.ClCoste)"
+											name="@(ViewBag.Ceco)_@(kvp.Key)_@(AccountDeclared.ClCoste)"
+											value="@(kvp.Value.ToString("C2",chile))" @(ReadOnly)></td>
+								}
+								<td><input type="text" class="form-control form-control-sm text-end bg-secondary text-white"
+										id="@(ViewBag.Ceco)_@(AccountDeclared.ClCoste)_total"
+										name="@(ViewBag.Ceco)_@(AccountDeclared.ClCoste)_total"
+										value="@(totalRowNew.ToString("C2",chile))" @(ReadOnly)></td>
+							</tr>
+						}
+
+
+					}
+				</tbody>
+				<tfoot>
+					@{
+						ListMonth = new List<KeyValuePair<string, decimal>>();
+						
+						ListMonth.Add(new KeyValuePair<string, decimal>("_2020", declaraciones.Sum(r => r._2020)));
+						ListMonth.Add(new KeyValuePair<string, decimal>("_2021", declaraciones.Sum(r => r._2021)));
+						ListMonth.Add(new KeyValuePair<string, decimal>("_2022", declaraciones.Sum(r => r._2022)));
+						ListMonth.Add(new KeyValuePair<string, decimal>("_2023", declaraciones.Sum(r => r._2023)));
+						ListMonth.Add(new KeyValuePair<string, decimal>("_2024", declaraciones.Sum(r => r._2024)));
+						ListMonth.Add(new KeyValuePair<string, decimal>("_2025", declaraciones.Sum(r => r._2025)));
+						ListMonth.Add(new KeyValuePair<string, decimal>("_2026", declaraciones.Sum(r => r._2026)));
+						ListMonth.Add(new KeyValuePair<string, decimal>("_2027", declaraciones.Sum(r => r._2027)));
+						ListMonth.Add(new KeyValuePair<string, decimal>("_2028", declaraciones.Sum(r => r._2028)));
+						ListMonth.Add(new KeyValuePair<string, decimal>("_2029", declaraciones.Sum(r => r._2029)));
+						<tr>
+							<td></td>
+							<td></td>
+							<td></td>
+							<td></td>
+							@foreach (var kvp in ListMonth)
+							{
+								TotalTotal += kvp.Value;
+								<td><input type="text" class="form-control form-control-sm text-end bg-secondary text-white"
+										id="@(kvp.Key)_total" name="@(kvp.Key)_total"
+										value="@(kvp.Value.ToString("C2",chile))" disabled></td>
+							}
+							<td><input type="text" class="form-control form-control-sm text-end bg-secondary text-white"
+									id="total_total" name="total_total"
+									value="@(TotalTotal.ToString("C2",chile))" disabled> </td>
+						</tr>
+					}
+				</tfoot>
+			</table>
+		</form>
+	</div>
+</div>
+
+
+<script>
+
+	(function () {
+		'use strict';
+		window.addEventListener('load', function () {
+
+			let items = document.querySelectorAll('.container');
+			items[0].classList.remove('container');
+			items[0].classList.add('container-fluid');
+			items[1].classList.remove('container');
+			items[1].classList.add('container-fluid');
+
+		});
+
+	})();
+
+
+	//
+	function cleanAmmount(value) {
+
+		value = value.replace(/[^0-9,\-]/g, ''); // remover caracteres que no son números o coma
+		value = value.replace(',', '.'); // pasar comas a punto
+		value = parseFloat(value).toFixed(2);
+		value = isNaN(value) ? 0 : value;
+		return value;
+
+	}
+	//
+	function formatAmmount(value) {
+
+		value = value.toString().replace('.', ',');
+		value = value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+		return value;
+
+	}
+	//
+	function filterTable(columnIndex) {
+		// obtener el input y el valor del filtro
+		const input = document.getElementById(`filterCol${columnIndex + 1}`);
+		const filter = input.value.toLowerCase();
+		const table = document.getElementById("table_accounts");
+		const tbody = table.getElementsByTagName("tbody")[0];
+		const rows = tbody.getElementsByTagName("tr");
+		//
+		//#
+		
+
+		var anios = [
+			{ key: 4, value: 0, label: '_2020' },
+			{ key: 5, value: 0, label: '_2021' },
+			{ key: 6, value: 0, label: '_2022' },
+			{ key: 7, value: 0, label: '_2023' },
+			{ key: 8, value: 0, label: '_2024' },
+			{ key: 9, value: 0, label: '_2025' },
+			{ key: 10, value: 0, label: '_2026' },
+			{ key: 11, value: 0, label: '_2027' },
+			{ key: 12, value: 0, label: '_2028' },
+			{ key: 13, value: 0, label: '_2029' }
+		];
+
+		
+		// recorrer la sfilas de la tabla y ocultar las que no conincidan
+		for (let i = 0; i < rows.length; i++) {
+			const cells = rows[i].getElementsByTagName("td");
+			const cell = cells[columnIndex];
+			if (cell) {
+				const txtValue = cell.textContent || cell.innerText;
+				if (txtValue.toLocaleLowerCase().indexOf(filter) > -1) {
+					rows[i].style.display = "";
+					highligtText(cell, filter);
+					// calcular
+					anios.map(m => {
+						let v = cleanAmmount(cells[m.key].getElementsByTagName('input')[0].value);
+						m.value = parseFloat(parseFloat(v) + parseFloat(m.value)).toFixed(2);
+					});
+					
+				} else {
+					rows[i].style.display = "none";
+				}
+			}
+		}
+
+		// asignar
+		let to = 0;
+		anios.map(m => {
+			document.getElementById(`${m.label}_total`).value = formatAmmount(m.value);
+			to = (parseFloat(m.value) + parseFloat(to)).toFixed(2);
+		});
+		document.getElementById(`total_total`).value = formatAmmount(parseFloat(to).toFixed(2));
+
+	}
+	function highligtText(cell, filter) {
+		const regex = new RegExp(`(${filter})`, 'gi');
+		cell.innerHTML = cell.textContent.replace(regex, "<span class='highlight'>$1</span>");
+	}
+
+
+
+
+</script>

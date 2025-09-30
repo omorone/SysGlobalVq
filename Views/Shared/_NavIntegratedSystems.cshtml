@@ -1,0 +1,133 @@
+@{
+    SystemAdminUserADModel user = ViewData["User"] as SystemAdminUserADModel;
+    List<SystemForUsers> systems = ViewData["SystemAvailablesForUser"] as List<SystemForUsers>;
+}
+@{
+
+
+    /*
+    <!--datos de usuario: se activa desde _PartialHeader-->
+    <!--<button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" aria-controls="offcanvasRight">Datos de Usuario</button>-->
+*/
+}
+@if(null != user){
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight" aria-labelledby="offcanvasRightLabel">
+        <div class="offcanvas-header">
+            <h5 id="offcanvasRightLabel">Datos de Usuario</h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <ul class="list-group mt-3">
+                <li class="list-group-item"><small>Nombre de usuario</small>
+                    <div class="text-muted">@user.UserName</div>
+                </li>
+                <li class="list-group-item"><small>Nombre</small>
+                    <div class="text-muted">@user.FullName</div>
+                </li>
+                <li class="list-group-item"><small>Ciudad</small>
+                    <div class="text-muted">@user.City</div>
+                </li>
+                <li class="list-group-item"><small>Cumpleaños</small>
+                    <div class="text-muted">@user.BirthDate</div>
+                </li>
+                <li class="list-group-item"><small>Centro de Costo</small>
+                    <div class="text-muted">@user.CenterCost</div>
+                </li>
+                <li class="list-group-item"><small>Departamento</small>
+                    <div class="text-muted">@user.Department</div>
+                </li>
+                <li class="list-group-item"><small>Correo</small>
+                    <div class="text-muted">@user.Email</div>
+                </li>
+                <li class="list-group-item"><small>Teléfono</small>
+                    <div class="text-muted">@user.PhoneNumber</div>
+                </li>
+                <li class="list-group-item"><small>Cargo</small>
+                    <div class="text-muted">@user.Title</div>
+                </li>
+            </ul>
+        </div>
+    </div>
+}
+
+@{
+    /*
+    <!--sistemas integrados: se activa desde _PartialHeader--> 
+    <!--<a class="btn btn-primary" data-bs-toggle="offcanvas" href="#offcanvasExample" role="button" aria-controls="offcanvasExample">  Sistemas Integrados</a>-->
+    <!--<button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">Sistemas Integrados</button>-->
+*/
+
+}
+@if(null != systems){
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasExample" aria-labelledby="offcanvasExampleLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasExampleLabel"><!--Sistemas--> <img src="/img/logo.jpg" width="100" /></h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <ul class="nav flex-column">
+
+                <div class="card mt-1">
+                    <div class="card-body">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="SystemSurveysTic" asp-action="SystemSurveysTic"><i class="fa-solid fa-clipboard-check"></i>  Encuestas TIC</a>
+                        </li>
+
+                        @{
+                            if(WebApplicationPlanta.Controllers.SystemSubasTicConfigController.SystemOn == "true"){
+                                <li class="nav-item">
+                                        <a class="nav-link" asp-controller="SystemSubasTic" asp-action="Index"><i class="fa-solid fa-clipboard-check"></i>  Subastas</a>
+                                </li>
+
+                                }
+                           }
+
+                        <li class="nav-item">
+                                    <a class="nav-link" asp-controller="SystemUser" asp-action="Index"><i class="fa-solid fa-user"></i> Actividad de Usuario</a>
+                        </li>
+                    </div>
+            </div>
+            @foreach (SystemForUsers system in @systems.OrderBy(x => x.Description))
+            {
+                <div class="card mt-1">
+                    <div class="card-body">
+                        @if (system.Modules.Count > 0)
+                        {
+                            if (system.Modules.Count == 1)
+                            {   
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="@system.Value" asp-action="Index">@system.Description <!--2--></a>
+                                </li>
+                                @foreach (ModulesForSystem m in system.Modules)
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="@system.Value" asp-action="@m.Value">@m.Description <!--1--></a>
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="@system.Value" asp-action="Index">@system.Description <!--2--></a>
+                                </li>
+                                @foreach (ModulesForSystem m in system.Modules.OrderBy(x => x.Description))
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="@system.Value" asp-action="@m.Value">@m.Description <!--3--> </a>
+                                    </li>
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="@system.Value" asp-action="Index">@system.Description <!--4--></a>
+                            </li>
+                        }
+                    </div>
+                </div>
+            }
+        </ul>
+    </div>
+</div>
+}
